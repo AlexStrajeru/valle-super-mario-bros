@@ -1,0 +1,22 @@
+# Formatare automata a codului C++ (Visual Studio: Ctrl+K, Ctrl+D foloseste acest fisier).
+BasedOnStyle: Microsoft
+Language: Cpp
+Standard: c++20
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: ForIndentation
+ColumnLimit: 120
+
+AccessModifierOffset: -4
+NamespaceIndentation: All
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+InsertBraces: true
+
+IncludeBlocks: Preserve
+SortIncludes: CaseSensitive

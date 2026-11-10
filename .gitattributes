@@ -1,0 +1,38 @@
+# Normalizare automata a line endings: in repository se stocheaza LF,
+# la checkout git le converteste dupa platforma.
+* text=auto
+
+# Cod sursa
+*.h      text diff=cpp
+*.hpp    text diff=cpp
+*.cpp    text diff=cpp
+*.inl    text diff=cpp
+
+# Fisierele Visual Studio trebuie sa ramana CRLF (altfel VS le rescrie si apar diff-uri false)
+*.sln        text eol=crlf
+*.vcxproj    text eol=crlf merge=union
+*.filters    text eol=crlf merge=union
+*.props      text eol=crlf
+*.targets    text eol=crlf
+
+# Configurari / documentatie
+*.json   text
+*.md     text
+*.yml    text
+
+# Fisiere binare: fara conversie, fara diff textual
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.bmp    binary
+*.ico    binary
+*.wav    binary
+*.ogg    binary
+*.mp3    binary
+*.flac   binary
+*.ttf    binary
+*.otf    binary
+*.pdf    binary
+*.vpp    binary
+*.zip    binary

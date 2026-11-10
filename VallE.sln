@@ -1,0 +1,47 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "VallE.UI", "VallE.UI\VallE.UI.vcxproj", "{06C1DB6B-A77F-413C-B6FA-B3BADCC83046}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "VallE.Logic", "VallE.Logic\VallE.Logic.vcxproj", "{9A091A35-D257-40C7-A296-0D170645D682}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "VallE.Tests", "VallE.Tests\VallE.Tests.vcxproj", "{D11DF660-DB8D-4F86-A4F4-7431B57BACFE}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{F21E3A5E-17C2-41C7-A246-9FF7917F8421}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		.clang-format = .clang-format
+		Directory.Build.props = Directory.Build.props
+		Directory.Build.targets = Directory.Build.targets
+		README.md = README.md
+		vcpkg.json = vcpkg.json
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9A091A35-D257-40C7-A296-0D170645D682}.Debug|x64.ActiveCfg = Debug|x64
+		{9A091A35-D257-40C7-A296-0D170645D682}.Debug|x64.Build.0 = Debug|x64
+		{9A091A35-D257-40C7-A296-0D170645D682}.Release|x64.ActiveCfg = Release|x64
+		{9A091A35-D257-40C7-A296-0D170645D682}.Release|x64.Build.0 = Release|x64
+		{06C1DB6B-A77F-413C-B6FA-B3BADCC83046}.Debug|x64.ActiveCfg = Debug|x64
+		{06C1DB6B-A77F-413C-B6FA-B3BADCC83046}.Debug|x64.Build.0 = Debug|x64
+		{06C1DB6B-A77F-413C-B6FA-B3BADCC83046}.Release|x64.ActiveCfg = Release|x64
+		{06C1DB6B-A77F-413C-B6FA-B3BADCC83046}.Release|x64.Build.0 = Release|x64
+		{D11DF660-DB8D-4F86-A4F4-7431B57BACFE}.Debug|x64.ActiveCfg = Debug|x64
+		{D11DF660-DB8D-4F86-A4F4-7431B57BACFE}.Debug|x64.Build.0 = Debug|x64
+		{D11DF660-DB8D-4F86-A4F4-7431B57BACFE}.Release|x64.ActiveCfg = Release|x64
+		{D11DF660-DB8D-4F86-A4F4-7431B57BACFE}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {BFD7DF88-DBE4-40B8-BA7E-CF3E34D01C38}
+	EndGlobalSection
+EndGlobal

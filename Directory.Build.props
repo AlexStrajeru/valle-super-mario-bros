@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Setari comune pentru TOATE proiectele din solutie.
+  MSBuild importa automat acest fisier in fiecare .vcxproj aflat sub acest director,
+  deci configurarea nu se duplica in cele trei proiecte.
+-->
+<Project>
+
+  <!-- Radacina repository-ului (functioneaza si cand compilezi un singur proiect, fara .sln) -->
+  <PropertyGroup>
+    <ValleRepoRoot>$(MSBuildThisFileDirectory)</ValleRepoRoot>
+  </PropertyGroup>
+
+  <!--
+    Toolset-ul se alege dupa versiunea de Visual Studio care compileaza:
+    VS 2026 (MSBuild 18) -> v145, VS 2022 (MSBuild 17) -> v143.
+    Astfel membrii echipei cu versiuni diferite de VS nu trebuie sa "retargeteze" proiectele.
+  -->
+  <PropertyGroup Label="Toolset">
+    <PlatformToolset Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(MSBuildVersion)', '18.0'))">v145</PlatformToolset>
+    <PlatformToolset Condition="'$(PlatformToolset)' == ''">v143</PlatformToolset>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+
+  <!-- Toate fisierele generate ajung in out/ (ignorat de git) -->
+  <PropertyGroup Label="OutputDirectories">
+    <OutDir>$(ValleRepoRoot)out\bin\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ValleRepoRoot)out\obj\$(Platform)\$(Configuration)\$(MSBuildProjectName)\</IntDir>
+  </PropertyGroup>
+
+  <!--
+    vcpkg: folosim instanta inclusa in Visual Studio (componenta "vcpkg package manager",
+    instalata implicit cu workload-ul "Desktop development with C++").
+    Nu este nevoie de "vcpkg integrate install". Daca cineva are propriul vcpkg,
+    variabila de mediu VCPKG_ROOT are prioritate.
+  -->
+  <PropertyGroup Label="Vcpkg">
+    <VcpkgRoot Condition="'$(VcpkgRoot)' == '' and '$(VCPKG_ROOT)' != ''">$(VCPKG_ROOT)</VcpkgRoot>
+    <VcpkgRoot Condition="'$(VcpkgRoot)' == ''">$(VsInstallRoot)\VC\vcpkg</VcpkgRoot>
+    <ValleVcpkgProps>$(VcpkgRoot)\scripts\buildsystems\msbuild\vcpkg.props</ValleVcpkgProps>
+    <ValleVcpkgTargets>$(VcpkgRoot)\scripts\buildsystems\msbuild\vcpkg.targets</ValleVcpkgTargets>
+
+    <!-- Triplet x64-windows-static-md: biblioteci statice + CRT dinamic => fara DLL-uri langa .exe -->
+    <VcpkgUseStatic>true</VcpkgUseStatic>
+    <VcpkgUseMD>true</VcpkgUseMD>
+
+    <!--
+      Tot ce produce vcpkg (surse temporare, pachete, biblioteci instalate) se pune intr-o cale
+      SCURTA si FARA SPATII, in afara repository-ului: %LOCALAPPDATA%\vcpkg\valle\.
+      Motiv: implicit vcpkg lucreaza in <proiect>\vcpkg_installed\..., iar daca proiectul se afla
+        - intr-un folder adanc  -> caile generate de CMake depasesc limita Windows (~250 caractere)
+                                   si esueaza compilarea lui freetype;
+        - intr-un folder cu spatii (ex: "Resurse pentru informatica") -> harfbuzz (compilat cu
+                                   Meson) nu suporta spatii in calea dependintelor.
+      Astfel proiectul poate fi clonat oriunde. Dependintele se compileaza o singura data per calculator.
+    -->
+    <ValleVcpkgScratchRoot>$(LOCALAPPDATA)\vcpkg\valle</ValleVcpkgScratchRoot>
+    <!-- VcpkgInstalledDir este inteles atat de vcpkg-ul din Visual Studio, cat si de integrarile mai vechi ("vcpkg integrate install") -->
+    <VcpkgInstalledDir>$(ValleVcpkgScratchRoot)\installed\</VcpkgInstalledDir>
+    <VcpkgAdditionalInstallOptions>--x-buildtrees-root=&quot;$(ValleVcpkgScratchRoot)\bt&quot; --x-packages-root=&quot;$(ValleVcpkgScratchRoot)\pk&quot; $(VcpkgAdditionalInstallOptions)</VcpkgAdditionalInstallOptions>
+  </PropertyGroup>
+
+  <Import Project="$(ValleVcpkgProps)" Condition="Exists('$(ValleVcpkgProps)')" />
+
+  <!-- Setari de compilare comune -->
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <ConformanceMode>true</ConformanceMode>
+      <WarningLevel>Level4</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalOptions>/utf-8 /permissive- %(AdditionalOptions)</AdditionalOptions>
+      <!-- Headerele din dependinte externe (SFML, GTest) nu genereaza warning-uri -->
+      <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
+      <TreatAngleIncludeAsExternal>true</TreatAngleIncludeAsExternal>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)' == 'Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
+  <ItemDefinitionGroup Condition="'$(Configuration)' == 'Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+    </Link>
+  </ItemDefinitionGroup>
+
+</Project>

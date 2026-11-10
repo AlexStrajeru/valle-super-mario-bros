@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Importat automat la finalul fiecarui .vcxproj (dupa setarile proiectului). -->
+<Project>
+
+  <Import Project="$(ValleVcpkgTargets)" Condition="Exists('$(ValleVcpkgTargets)')" />
+
+  <!-- Mesaj clar daca un proiect are nevoie de vcpkg, dar vcpkg nu a fost gasit -->
+  <Target Name="ValleCheckVcpkg" BeforeTargets="PrepareForBuild"
+          Condition="'$(VcpkgEnableManifest)' == 'true' and !Exists('$(ValleVcpkgTargets)')">
+    <Error Text="vcpkg nu a fost gasit in '$(VcpkgRoot)'. Deschide Visual Studio Installer -> Modify -> Individual components -> bifeaza 'vcpkg package manager' (sau seteaza variabila de mediu VCPKG_ROOT catre propriul vcpkg)." />
+  </Target>
+
+</Project>
