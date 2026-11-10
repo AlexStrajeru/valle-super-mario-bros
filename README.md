@@ -9,7 +9,7 @@ Proiect pentru disciplina **Inginerie Software** (anul 3), echipa nr. 5 – **Va
 | Vasile Rares-Theodor | 10LF243 |
 | Tudor Claudiu Andrei | 10LF243 |
 
-Joc Super Mario Bros scris în **C++20**, cu interfața grafică în **SFML 3** și teste în **GoogleTest + GoogleMock**. Cerințele sunt în [`Cerinte/`](Cerinte/), iar planul în [`docs/PLAN.md`](docs/PLAN.md).
+Joc Super Mario Bros scris în **C++20**, cu interfața grafică în **SFML 3** și teste în **GoogleTest + GoogleMock**.
 
 ---
 
@@ -51,8 +51,6 @@ VallE.sln
 │   └── src/                Implementare internă
 ├── VallE.UI/               Executabil SFML – afișare, input, sunet
 ├── VallE.Tests/            Executabil GoogleTest + GoogleMock
-├── docs/                   Plan, diagrame UML (Visual Paradigm + PDF)
-├── Cerinte/                Cerințele oficiale ale proiectului
 ├── Directory.Build.props   Setări comune de compilare pentru toate proiectele
 ├── Directory.Build.targets Integrarea vcpkg
 └── vcpkg.json              Lista de dependințe (SFML, GoogleTest)
@@ -101,15 +99,3 @@ Toate bibliotecile sunt legate **static** (triplet `x64-windows-static-md`), dec
 - Interfețele încep cu `I` (`IGame`, `IGameObserver`); enum-urile sunt `enum class`.
 - Nume complete și sugestive, fără abrevieri (`ResolveTileCollisions`, nu `resColl`).
 - Fără cod duplicat: comportamentul comun se mută în clase de bază sau funcții comune.
-
----
-
-## Predare
-
-Arhiva pentru predare se generează **doar din fișierele urmărite de git**, deci fără fișiere generate (`out/`, `.vs/`, `vcpkg_installed/`):
-
-```bash
-git archive --format=zip --output=VallE.zip main
-```
-
-Diagramele (Use Case și Class) se exportă din Visual Paradigm în **PDF** și se pun în `docs/`.

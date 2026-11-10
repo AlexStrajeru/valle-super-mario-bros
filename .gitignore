@@ -453,3 +453,7 @@ desktop.ini
 # Backup-uri automate Visual Paradigm (fisierul .vpp in sine SE urmareste)
 *.vpp.bak_*
 *.vpp.lck
+
+# Cerintele / baremul si planul intern al echipei: tinute doar local, nu se publica
+Cerinte/
+docs/PLAN.md
