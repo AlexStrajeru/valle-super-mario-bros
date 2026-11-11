@@ -64,7 +64,6 @@ Libraries are linked statically (triplet `x64-windows-static-md`), so no DLLs ar
 - One branch per task: `feature/<name>`, `fix/<name>`, `docs/<name>`, `test/<name>`.
 - Before opening a PR: no new warnings, tests pass, code formatted (`Ctrl+K, Ctrl+D`, using `.clang-format`).
 - Short imperative commit messages: `Add jump physics`, `Fix enemy collision side`.
-- **Never add `Co-Authored-By` lines** (or any co-author attribution) to commits or PRs.
 
 ## Code conventions
 
