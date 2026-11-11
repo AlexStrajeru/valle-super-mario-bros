@@ -1,24 +1,24 @@
-## Ce face acest PR
+## What does this PR do
 
-<!-- 1-3 propozitii: ce s-a schimbat si de ce. Leaga issue-ul daca exista (ex: Closes #12). -->
+<!-- 1-3 sentences: what changed and why. Link the issue if there is one (e.g. Closes #12). -->
 
-## Tip
+## Type
 
-- [ ] Functionalitate noua
+- [ ] New feature
 - [ ] Bug fix
-- [ ] Refactorizare
-- [ ] Teste
-- [ ] Documentatie / diagrame
-- [ ] Infrastructura (build, vcpkg, configurari)
+- [ ] Refactoring
+- [ ] Tests
+- [ ] Documentation / diagrams
+- [ ] Infrastructure (build, vcpkg, configuration)
 
 ## Checklist
 
-- [ ] Solutia compileaza in **Debug** si **Release** (x64), fara warning-uri noi
-- [ ] Toate testele din `VallE.Tests` trec
-- [ ] Am adaugat / actualizat teste pentru logica modificata
-- [ ] `VallE.UI` nu contine logica de joc (doar afisare, input, sunet)
-- [ ] `VallE.Logic` nu include nimic din SFML sau din `VallE.UI`
-- [ ] API-ul public (`VallE.Logic/include/VallE`) contine doar interfete si enum-uri
-- [ ] Fara cod duplicat; nume sugestive pentru clase, metode si variabile
-- [ ] Codul este formatat (`Ctrl+K, Ctrl+D` in Visual Studio)
-- [ ] Diagramele (Use Case / Class) sunt actualizate daca s-a schimbat structura
+- [ ] The solution builds in **Debug** and **Release** (x64) with no new warnings
+- [ ] All tests in `VallE.Tests` pass
+- [ ] I added / updated tests for the changed logic
+- [ ] `VallE.UI` contains no game logic (only rendering, input, sound)
+- [ ] `VallE.Logic` includes nothing from SFML or `VallE.UI`
+- [ ] The public API (`VallE.Logic/include/VallE`) contains only interfaces and enums
+- [ ] No duplicated code; meaningful names for classes, methods and variables
+- [ ] The code is formatted (`Ctrl+K, Ctrl+D` in Visual Studio)
+- [ ] The diagrams (Use Case / Class) are updated if the structure changed

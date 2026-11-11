@@ -1,101 +1,73 @@
 # Vall-E – Super Mario Bros
 
-Proiect pentru disciplina **Inginerie Software** (anul 3), echipa nr. 5 – **Vall-E**.
+A 3rd-year university project for the **Software Engineering** course (team no. 5, **Vall-E**). The goal is to build a Super Mario Bros game with a strong emphasis on **object-oriented design, design patterns and clean architecture**, backed by UML diagrams and unit tests.
 
-| Membru | Grupa |
+| Member | Group |
 |---|---|
 | Popa Alexandru-Nicolae | 10LF242 |
 | Rusu Luca-Andrei | 10LF243 |
 | Vasile Rares-Theodor | 10LF243 |
 | Tudor Claudiu Andrei | 10LF243 |
 
-Joc Super Mario Bros scris în **C++20**, cu interfața grafică în **SFML 3** și teste în **GoogleTest + GoogleMock**.
+## Stack
 
----
+- **C++20**
+- **SFML 3.1.0**: graphics, window, audio
+- **GoogleTest + GoogleMock 1.18.0**: unit tests and mocks
+- **vcpkg** (manifest mode): dependency management
+- **MSBuild / Visual Studio**: build system
+- **Visual Paradigm**: UML diagrams (`diagrams/`)
 
-## Pornire rapidă
+## Getting started
 
-### Ce trebuie instalat (o singură dată)
+**Requirements (one-time):** Visual Studio 2022 (17.6+) or 2026 with the *Desktop development with C++* workload (includes the *vcpkg package manager* component), plus Git. SFML and GoogleTest are downloaded and built automatically.
 
-- **Visual Studio 2022 (17.6+) sau Visual Studio 2026**, cu workload-ul **Desktop development with C++**.
-  - Componenta **vcpkg package manager** este inclusă implicit în acest workload. Dacă lipsește: *Visual Studio Installer → Modify → Individual components → vcpkg package manager*.
-- **Git**.
+1. Clone the repository.
+2. Open `VallE.sln` and select **Debug | x64**.
+3. Build (`Ctrl+Shift+B`).
+4. Run the game: set `VallE.UI` as startup project and press **F5**.
+5. Run the tests: *Test → Test Explorer → Run All*, or run `out\bin\x64\Debug\VallE.Tests.exe`.
 
-Nu trebuie instalat manual nimic altceva: SFML și GoogleTest se descarcă și se compilează automat.
+> The first build takes **5–15 minutes** and needs internet while vcpkg compiles the dependencies. The result is cached in `%LOCALAPPDATA%\vcpkg\archives`, so later builds are fast.
 
-### Clone și build
-
-```bash
-git clone <URL-ul repository-ului>
-```
-
-1. Deschide **`VallE.sln`** în Visual Studio.
-2. Selectează configurația **Debug | x64**.
-3. **Build → Build Solution** (`Ctrl+Shift+B`).
-
-> **Primul build durează 5–15 minute** (și necesită internet), pentru că vcpkg compilează SFML, GoogleTest și dependențele lor. Rezultatul se păstrează în cache (`%LOCALAPPDATA%\vcpkg\archives`), deci build-urile următoare sunt rapide, inclusiv în alte clone ale repository-ului.
-
-### Rulare
-
-- **Jocul:** `VallE.UI` este proiectul de pornire → **F5**.
-- **Testele:** *Test → Test Explorer → Run All*, sau rulează direct `out\bin\x64\Debug\VallE.Tests.exe`.
-
----
-
-## Structura soluției
+## Solution structure
 
 ```
-VallE.sln
-├── VallE.Logic/            Bibliotecă statică – logica jocului (fără grafică)
-│   ├── include/VallE/      API public: DOAR interfețe și enum-uri
-│   └── src/                Implementare internă
-├── VallE.UI/               Executabil SFML – afișare, input, sunet
-├── VallE.Tests/            Executabil GoogleTest + GoogleMock
-├── Directory.Build.props   Setări comune de compilare pentru toate proiectele
-├── Directory.Build.targets Integrarea vcpkg
-└── vcpkg.json              Lista de dependințe (SFML, GoogleTest)
+VallE.Logic/   Static library: game logic, no graphics
+  include/VallE/   Public API: interfaces and enums only
+  src/             Internal implementation
+VallE.UI/      SFML executable: rendering, input, sound
+VallE.Tests/   GoogleTest + GoogleMock executable
 ```
 
-### Reguli de dependență (impuse de build)
+Dependency rules (enforced by the build):
 
 ```
-VallE.UI    ──▶ VallE.Logic (doar include/, API-ul public)
-VallE.Tests ──▶ VallE.Logic (include/ și src/)
-VallE.Logic ──▶ nimic
+VallE.UI    -> VallE.Logic (public include/ only)
+VallE.Tests -> VallE.Logic (include/ and src/)
+VallE.Logic -> nothing
 ```
 
-- `VallE.Logic` are vcpkg **dezactivat**: un `#include <SFML/...>` în logică **nu compilează**.
-- `VallE.UI` vede doar `VallE.Logic/include`; nu poate include clasele interne din `src/`.
-- Logica comunică înapoi cu UI-ul prin pattern-ul **Observer** (interfețe definite în API, implementate în UI).
+- `VallE.Logic` has vcpkg disabled, so any `#include <SFML/...>` there fails to compile.
+- `VallE.UI` only sees the public API, never the internal classes.
+- The logic talks back to the UI through the **Observer** pattern (interfaces defined in the API, implemented in the UI).
 
----
+## Dependencies
 
-## Dependințe (vcpkg)
+Declared in [`vcpkg.json`](vcpkg.json) with a pinned `builtin-baseline`, so everyone gets identical versions. To add one, add the package name to `vcpkg.json` and rebuild; never commit libraries.
 
-Dependințele sunt declarate în [`vcpkg.json`](vcpkg.json). Versiunile sunt fixate prin `builtin-baseline` (un commit din registrul vcpkg), deci toată echipa folosește exact aceleași versiuni:
+Libraries are linked statically (triplet `x64-windows-static-md`), so no DLLs are needed next to the executables. vcpkg works in `%LOCALAPPDATA%\vcpkg\valle\` (outside the repo) because some SFML dependencies (`freetype`, `harfbuzz`) fail on long paths or paths with spaces. For a clean reinstall, delete that folder and rebuild.
 
-| Bibliotecă | Versiune | Folosită în |
-|---|---|---|
-| SFML (graphics, window, audio) | 3.1.0 | `VallE.UI` |
-| GoogleTest + GoogleMock | 1.18.0 | `VallE.Tests` |
+## Team workflow
 
-**Adăugarea unei dependințe:** se adaugă numele pachetului în `vcpkg.json` (caută-l pe [vcpkg.io](https://vcpkg.io/en/packages)) și se face build. Nu se instalează nimic manual și nu se pun biblioteci în repository.
+- `main` is protected: no direct pushes, everything goes through a Pull Request with at least one review.
+- One branch per task: `feature/<name>`, `fix/<name>`, `docs/<name>`, `test/<name>`.
+- Before opening a PR: no new warnings, tests pass, code formatted (`Ctrl+K, Ctrl+D`, using `.clang-format`).
+- Short imperative commit messages: `Add jump physics`, `Fix enemy collision side`.
+- **Never add `Co-Authored-By` lines** (or any co-author attribution) to commits or PRs.
 
-Toate bibliotecile sunt legate **static** (triplet `x64-windows-static-md`), deci executabilele nu au nevoie de DLL-uri alături.
+## Code conventions
 
-**Unde ajung dependințele:** vcpkg lucrează în `%LOCALAPPDATA%\vcpkg\valle\` (în afara repository-ului), nu în folderul proiectului. Unele dependințe ale SFML (`freetype`, `harfbuzz`) nu se compilează dacă proiectul se află într-o cale cu **spații** sau **foarte lungă**. Așa, repository-ul poate fi clonat oriunde. Dacă vreodată vrei o reinstalare curată a dependințelor, șterge acel folder și dă Rebuild.
-
----
-
-## Mod de lucru în echipă
-
-- `main` este protejat: **nu se face push direct**, totul trece prin Pull Request cu cel puțin un review.
-- Un branch per funcționalitate: `feature/<nume>`, `fix/<nume>`, `docs/<nume>`, `test/<nume>`.
-- Înainte de PR: build fără warning-uri noi, testele trec, codul e formatat (`Ctrl+K, Ctrl+D`, configurat prin `.clang-format`).
-- Mesaje de commit la imperativ, scurte: `Add jump physics`, `Fix enemy collision side`.
-
-### Convenții de cod
-
-- Interfețele încep cu `I` (`IGame`, `IGameObserver`); enum-urile sunt `enum class`.
-- Nume complete și sugestive, fără abrevieri (`ResolveTileCollisions`, nu `resColl`).
-- Fără cod duplicat: comportamentul comun se mută în clase de bază sau funcții comune.
+- Interfaces start with `I` (`IGame`, `IGameObserver`); enums are `enum class`.
+- Full, descriptive names, no abbreviations (`ResolveTileCollisions`, not `resColl`).
+- No duplicated code: move shared behavior into base classes or shared functions.
