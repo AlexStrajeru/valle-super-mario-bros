@@ -54,10 +54,19 @@
       <!-- Biblioteci de sistem cerute de SFML cand este legat static -->
       <AdditionalDependencies>opengl32.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
+    <PostBuildEvent>
+      <Command>xcopy /E /I /Y /Q "$(ProjectDir)assets" "$(OutDir)assets"</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
 
   <ItemGroup>
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\MainMenuScreen.cpp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClInclude Include="src\IScreen.h" />
+    <ClInclude Include="src\MainMenuScreen.h" />
   </ItemGroup>
 
   <ItemGroup>
