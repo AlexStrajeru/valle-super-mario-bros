@@ -5,6 +5,7 @@
 
 #include <string>
 
+#include "MainMenuScreen.h"
 #include "VallE/Version.h"
 
 int main()
@@ -16,6 +17,8 @@ int main()
 
 	const sf::Color skyBlue(92, 148, 252);
 
+	MainMenuScreen currentScreen(window);
+
 	while (window.isOpen())
 	{
 		while (const std::optional event = window.pollEvent())
@@ -24,9 +27,12 @@ int main()
 			{
 				window.close();
 			}
+
+			currentScreen.HandleEvent(*event);
 		}
 
 		window.clear(skyBlue);
+		currentScreen.Draw(window);
 		window.display();
 	}
 
