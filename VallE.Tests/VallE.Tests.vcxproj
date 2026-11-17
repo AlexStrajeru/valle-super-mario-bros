@@ -51,8 +51,14 @@
 
   <ItemGroup>
     <ClCompile Include="src\ApiInheritanceTests.cpp" />
+    <ClCompile Include="src\GameTests.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\ObserverTests.cpp" />
     <ClCompile Include="src\SmokeTests.cpp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClInclude Include="src\MockGameObserver.h" />
   </ItemGroup>
 
   <ItemGroup>

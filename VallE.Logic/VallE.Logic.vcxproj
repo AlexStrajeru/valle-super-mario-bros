@@ -64,8 +64,12 @@
     <ClInclude Include="include\VallE\ILevel.h" />
     <ClInclude Include="include\VallE\IPlayer.h" />
     <ClInclude Include="include\VallE\Version.h" />
+    <ClInclude Include="src\Game.h" />
+    <ClInclude Include="src\ObserverList.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\Game.cpp" />
+    <ClCompile Include="src\ObserverList.cpp" />
     <ClCompile Include="src\Version.cpp" />
   </ItemGroup>
 
