@@ -1,8 +1,11 @@
 #include <SFML/Graphics.hpp>
 
+#include <memory>
 #include <string>
+#include <utility>
 
 #include "MainMenuScreen.h"
+#include "MenuCommon.h"
 #include "VallE/Version.h"
 
 int main()
@@ -17,7 +20,14 @@ int main()
 
 	const sf::Color skyBlue(92, 148, 252);
 
-	MainMenuScreen currentScreen(window);
+	const sf::Font menuFont = LoadMenuFont();
+
+	std::unique_ptr<IScreen> pendingScreen;
+	const ScreenChanger changeScreen = [&pendingScreen](std::unique_ptr<IScreen> nextScreen)
+	{ pendingScreen = std::move(nextScreen); };
+	std::unique_ptr<IScreen> currentScreen = std::make_unique<MainMenuScreen>(window, menuFont, changeScreen);
+
+	sf::Clock frameClock;
 
 	while (window.isOpen())
 	{
@@ -28,7 +38,12 @@ int main()
 				window.close();
 			}
 
-			currentScreen.HandleEvent(*event);
+			currentScreen->HandleEvent(*event);
+			// Swapped only after HandleEvent returns, so a screen is never destroyed while running.
+			if (pendingScreen)
+			{
+				currentScreen = std::move(pendingScreen);
+			}
 
 			if (const auto* keyPressed = event->getIf<sf::Event::KeyPressed>())
 			{
@@ -41,8 +56,10 @@ int main()
 			}
 		}
 
+		currentScreen->Update(frameClock.restart().asSeconds());
+
 		window.clear(skyBlue);
-		currentScreen.Draw(window);
+		currentScreen->Draw(window);
 		window.display();
 	}
 

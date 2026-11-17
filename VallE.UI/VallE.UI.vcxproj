@@ -62,11 +62,17 @@
   <ItemGroup>
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\MainMenuScreen.cpp" />
+    <ClCompile Include="src\MenuCommon.cpp" />
+    <ClCompile Include="src\MenuList.cpp" />
+    <ClCompile Include="src\SettingsScreen.cpp" />
   </ItemGroup>
 
   <ItemGroup>
     <ClInclude Include="src\IScreen.h" />
     <ClInclude Include="src\MainMenuScreen.h" />
+    <ClInclude Include="src\MenuCommon.h" />
+    <ClInclude Include="src\MenuList.h" />
+    <ClInclude Include="src\SettingsScreen.h" />
   </ItemGroup>
 
   <ItemGroup>
