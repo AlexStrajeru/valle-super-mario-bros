@@ -1,5 +1,6 @@
 #pragma once
 
+#include "VallE/EPlayerAction.h"
 #include "VallE/EPlayerForm.h"
 #include "VallE/IEntity.h"
 
@@ -22,6 +23,7 @@ namespace valle
 		virtual const IEntity& AsEntity() const = 0;
 
 		virtual EPlayerForm GetForm() const = 0;
+		virtual EPlayerAction GetAction() const = 0;
 		virtual bool IsGrounded() const = 0;
 		virtual bool IsInvincible() const = 0;
 	};

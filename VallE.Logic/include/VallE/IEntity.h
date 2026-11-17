@@ -1,6 +1,7 @@
 #pragma once
 
 #include "VallE/EDirection.h"
+#include "VallE/EEntityState.h"
 #include "VallE/EEntityType.h"
 
 namespace valle
@@ -12,7 +13,11 @@ namespace valle
 	public:
 		virtual ~IEntity() = default;
 
+		// Stable for the whole lifetime of the entity and unique within a game,
+		// so the UI can attach animations and effects to it.
+		virtual int GetId() const = 0;
 		virtual EEntityType GetType() const = 0;
+		virtual EEntityState GetState() const = 0;
 		virtual float GetX() const = 0;
 		virtual float GetY() const = 0;
 		virtual float GetWidth() const = 0;

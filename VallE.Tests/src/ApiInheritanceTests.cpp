@@ -17,9 +17,19 @@ namespace
 	class StubEntity : public valle::IEntity
 	{
 	public:
+		int GetId() const override
+		{
+			return 1;
+		}
+
 		valle::EEntityType GetType() const override
 		{
 			return valle::EEntityType::Player;
+		}
+
+		valle::EEntityState GetState() const override
+		{
+			return valle::EEntityState::Normal;
 		}
 
 		float GetX() const override
@@ -64,6 +74,11 @@ namespace
 		valle::EPlayerForm GetForm() const override
 		{
 			return valle::EPlayerForm::Small;
+		}
+
+		valle::EPlayerAction GetAction() const override
+		{
+			return valle::EPlayerAction::Idle;
 		}
 
 		bool IsGrounded() const override
