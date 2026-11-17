@@ -59,6 +59,8 @@
     <ClInclude Include="include\VallE\EPlayerForm.h" />
     <ClInclude Include="include\VallE\ETileType.h" />
     <ClInclude Include="include\VallE\IEntity.h" />
+    <ClInclude Include="include\VallE\IGame.h" />
+    <ClInclude Include="include\VallE\IGameObserver.h" />
     <ClInclude Include="include\VallE\ILevel.h" />
     <ClInclude Include="include\VallE\IPlayer.h" />
     <ClInclude Include="include\VallE\Version.h" />
