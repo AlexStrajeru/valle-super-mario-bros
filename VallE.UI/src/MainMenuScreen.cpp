@@ -5,6 +5,8 @@
 
 namespace
 {
+	const sf::FloatRect LogoBounds({MenuContentLeft, 90.f}, {MenuPanelWidth - 2.f * MenuContentLeft, 160.f});
+
 	// Order must match the labels passed to the menu list.
 	enum class MainMenuOption
 	{
@@ -18,7 +20,8 @@ namespace
 MainMenuScreen::MainMenuScreen(sf::RenderWindow& renderWindow, const sf::Font& menuFont, ScreenChanger screenChanger)
 	: window(renderWindow), font(menuFont), changeScreen(std::move(screenChanger)),
 	  menuList(menuFont, {"Start Game", "Options", "About", "Quit"}, {MenuContentLeft, 330.f},
-		  MenuPanelWidth - 2.f * MenuContentLeft)
+		  MenuPanelWidth - 2.f * MenuContentLeft),
+	  logo("VALL-E", LogoBounds)
 {
 }
 
@@ -40,8 +43,7 @@ void MainMenuScreen::Draw(sf::RenderWindow& target)
 	const sf::Vector2f viewSize = target.getView().getSize();
 
 	DrawMenuBackground(target);
-	DrawSpritePlaceholder(target, font, {MenuContentLeft, 90.f}, {MenuPanelWidth - 2.f * MenuContentLeft, 160.f},
-		"LOGO");
+	target.draw(logo);
 	DrawSpritePlaceholder(target, font, {viewSize.x - 136.f, 16.f}, {120.f, 48.f}, "Profile");
 	DrawSpritePlaceholder(target, font, {viewSize.x * 0.72f, viewSize.y - 300.f}, {120.f, 180.f}, "PLAYER");
 

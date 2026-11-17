@@ -65,6 +65,11 @@
     <ClCompile Include="src\MenuCommon.cpp" />
     <ClCompile Include="src\MenuList.cpp" />
     <ClCompile Include="src\SettingsScreen.cpp" />
+    <ClCompile Include="src\Tiles\TileAtlas.cpp" />
+    <ClCompile Include="src\Tiles\TileCanvas.cpp" />
+    <ClCompile Include="src\Tiles\TileGenerators.cpp" />
+    <ClCompile Include="src\Tiles\TileLogo.cpp" />
+    <ClCompile Include="src\Tiles\TileMap.cpp" />
   </ItemGroup>
 
   <ItemGroup>
@@ -73,6 +78,13 @@
     <ClInclude Include="src\MenuCommon.h" />
     <ClInclude Include="src\MenuList.h" />
     <ClInclude Include="src\SettingsScreen.h" />
+    <ClInclude Include="src\Tiles\ETileArt.h" />
+    <ClInclude Include="src\Tiles\ITileGenerator.h" />
+    <ClInclude Include="src\Tiles\TileAtlas.h" />
+    <ClInclude Include="src\Tiles\TileCanvas.h" />
+    <ClInclude Include="src\Tiles\TileGenerators.h" />
+    <ClInclude Include="src\Tiles\TileLogo.h" />
+    <ClInclude Include="src\Tiles\TileMap.h" />
   </ItemGroup>
 
   <ItemGroup>

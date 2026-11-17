@@ -4,6 +4,7 @@
 
 #include "IScreen.h"
 #include "MenuList.h"
+#include "Tiles/TileLogo.h"
 
 class MainMenuScreen : public IScreen
 {
@@ -21,4 +22,5 @@ private:
 	const sf::Font& font;
 	ScreenChanger changeScreen;
 	MenuList menuList;
+	TileLogo logo;
 };
