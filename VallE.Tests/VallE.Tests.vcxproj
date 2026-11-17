@@ -50,6 +50,7 @@
   </ItemDefinitionGroup>
 
   <ItemGroup>
+    <ClCompile Include="src\ApiInheritanceTests.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\SmokeTests.cpp" />
   </ItemGroup>
