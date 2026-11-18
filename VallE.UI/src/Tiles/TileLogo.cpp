@@ -61,7 +61,7 @@ namespace
 		return std::max(1u, static_cast<unsigned int>(std::floor(fittingSize)));
 	}
 
-	void PlaceGlyphs(TileMap& map, const std::string& logoText)
+	void PlaceGlyphs(TileMapRenderer& map, const std::string& logoText)
 	{
 		for (std::size_t glyphIndex = 0; glyphIndex < logoText.size(); ++glyphIndex)
 		{

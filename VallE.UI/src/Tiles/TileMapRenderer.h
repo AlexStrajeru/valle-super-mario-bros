@@ -12,13 +12,13 @@
 // Grid of tiles drawn in a single draw call from a TileAtlas.
 // One cell is one atlas tile; position, scale and the camera come from sf::Transformable and the view.
 // The atlas must outlive the map.
-class TileMap : public sf::Drawable, public sf::Transformable
+class TileMapRenderer : public sf::Drawable, public sf::Transformable
 {
 public:
-	TileMap(const TileAtlas& tileAtlas, sf::Vector2u sizeInTiles);
+	TileMapRenderer(const TileAtlas& tileAtlas, sf::Vector2u sizeInTiles);
 
 	// Builds the map that mirrors a logic level, cell by cell.
-	static TileMap FromLevel(const TileAtlas& tileAtlas, const valle::ILevel& level);
+	static TileMapRenderer FromLevel(const TileAtlas& tileAtlas, const valle::ILevel& level);
 
 	sf::Vector2u GetSizeInTiles() const;
 	sf::Vector2f GetSizeInPixels() const;

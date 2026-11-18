@@ -1,4 +1,4 @@
-#include "Tiles/TileMap.h"
+#include "Tiles/TileMapRenderer.h"
 
 #include <algorithm>
 
@@ -7,17 +7,17 @@ namespace
 	constexpr std::size_t VerticesPerTile = 6;
 }
 
-TileMap::TileMap(const TileAtlas& tileAtlas, sf::Vector2u sizeInTiles)
+TileMapRenderer::TileMapRenderer(const TileAtlas& tileAtlas, sf::Vector2u sizeInTiles)
     : atlas(tileAtlas), size(sizeInTiles), cells(static_cast<std::size_t>(sizeInTiles.x) * sizeInTiles.y),
       vertices(sf::PrimitiveType::Triangles, cells.size() * VerticesPerTile)
 {
 }
 
-TileMap TileMap::FromLevel(const TileAtlas& tileAtlas, const valle::ILevel& level)
+TileMapRenderer TileMapRenderer::FromLevel(const TileAtlas& tileAtlas, const valle::ILevel& level)
 {
 	const sf::Vector2u levelSize(static_cast<unsigned int>(std::max(0, level.GetWidth())),
 	                             static_cast<unsigned int>(std::max(0, level.GetHeight())));
-	TileMap map(tileAtlas, levelSize);
+	TileMapRenderer map(tileAtlas, levelSize);
 	for (unsigned int row = 0; row < levelSize.y; ++row)
 	{
 		for (unsigned int column = 0; column < levelSize.x; ++column)
@@ -29,17 +29,17 @@ TileMap TileMap::FromLevel(const TileAtlas& tileAtlas, const valle::ILevel& leve
 	return map;
 }
 
-sf::Vector2u TileMap::GetSizeInTiles() const
+sf::Vector2u TileMapRenderer::GetSizeInTiles() const
 {
 	return size;
 }
 
-sf::Vector2f TileMap::GetSizeInPixels() const
+sf::Vector2f TileMapRenderer::GetSizeInPixels() const
 {
 	return sf::Vector2f(size) * static_cast<float>(atlas.GetTileSize());
 }
 
-void TileMap::SetTile(sf::Vector2u cell, std::optional<ETileArt> art)
+void TileMapRenderer::SetTile(sf::Vector2u cell, std::optional<ETileArt> art)
 {
 	if (!Contains(cell))
 	{
@@ -49,12 +49,12 @@ void TileMap::SetTile(sf::Vector2u cell, std::optional<ETileArt> art)
 	UpdateCellVertices(cell);
 }
 
-std::optional<ETileArt> TileMap::GetTile(sf::Vector2u cell) const
+std::optional<ETileArt> TileMapRenderer::GetTile(sf::Vector2u cell) const
 {
 	return Contains(cell) ? cells[GetCellIndex(cell)] : std::nullopt;
 }
 
-void TileMap::SetColor(sf::Color tint)
+void TileMapRenderer::SetColor(sf::Color tint)
 {
 	color = tint;
 	for (std::size_t vertexIndex = 0; vertexIndex < vertices.getVertexCount(); ++vertexIndex)
@@ -63,24 +63,24 @@ void TileMap::SetColor(sf::Color tint)
 	}
 }
 
-void TileMap::draw(sf::RenderTarget& target, sf::RenderStates states) const
+void TileMapRenderer::draw(sf::RenderTarget& target, sf::RenderStates states) const
 {
 	states.transform *= getTransform();
 	states.texture = &atlas.GetTexture();
 	target.draw(vertices, states);
 }
 
-bool TileMap::Contains(sf::Vector2u cell) const
+bool TileMapRenderer::Contains(sf::Vector2u cell) const
 {
 	return cell.x < size.x && cell.y < size.y;
 }
 
-std::size_t TileMap::GetCellIndex(sf::Vector2u cell) const
+std::size_t TileMapRenderer::GetCellIndex(sf::Vector2u cell) const
 {
 	return static_cast<std::size_t>(cell.y) * size.x + cell.x;
 }
 
-void TileMap::UpdateCellVertices(sf::Vector2u cell)
+void TileMapRenderer::UpdateCellVertices(sf::Vector2u cell)
 {
 	sf::Vertex* quad = &vertices[GetCellIndex(cell) * VerticesPerTile];
 	const std::optional<ETileArt> art = cells[GetCellIndex(cell)];

@@ -5,7 +5,7 @@
 #include <string>
 
 #include "Tiles/TileAtlas.h"
-#include "Tiles/TileMap.h"
+#include "Tiles/TileMapRenderer.h"
 
 // Title text built from procedurally generated brick tiles, with a drop shadow.
 // The tile size is chosen so the text fits the given box, so it stays sharp at any resolution.
@@ -23,6 +23,6 @@ private:
 	void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 	TileAtlas atlas;
-	TileMap letters;
-	TileMap shadow;
+	TileMapRenderer letters;
+	TileMapRenderer shadow;
 };

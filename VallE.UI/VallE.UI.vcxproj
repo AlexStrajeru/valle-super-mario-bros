@@ -69,7 +69,7 @@
     <ClCompile Include="src\Tiles\TileCanvas.cpp" />
     <ClCompile Include="src\Tiles\TileGenerators.cpp" />
     <ClCompile Include="src\Tiles\TileLogo.cpp" />
-    <ClCompile Include="src\Tiles\TileMap.cpp" />
+    <ClCompile Include="src\Tiles\TileMapRenderer.cpp" />
   </ItemGroup>
 
   <ItemGroup>
@@ -84,7 +84,7 @@
     <ClInclude Include="src\Tiles\TileCanvas.h" />
     <ClInclude Include="src\Tiles\TileGenerators.h" />
     <ClInclude Include="src\Tiles\TileLogo.h" />
-    <ClInclude Include="src\Tiles\TileMap.h" />
+    <ClInclude Include="src\Tiles\TileMapRenderer.h" />
   </ItemGroup>
 
   <ItemGroup>
