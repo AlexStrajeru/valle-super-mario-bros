@@ -1,114 +1,72 @@
 #include "MainMenuScreen.h"
 
-#include <stdexcept>
+#include "MenuCommon.h"
+#include "SettingsScreen.h"
 
-MainMenuScreen::MainMenuScreen(sf::RenderWindow& renderWindow)
-	: window(renderWindow), options({"Start Game", "Options", "About", "Quit"})
+namespace
 {
-	// shortcut: falls back to a Windows system font, add assets/fonts/menu.ttf when the art is ready
-	if (!font.openFromFile("assets/fonts/menu.ttf") && !font.openFromFile("C:/Windows/Fonts/arial.ttf"))
+	const sf::FloatRect LogoBounds({MenuContentLeft, 90.f}, {MenuPanelWidth - 2.f * MenuContentLeft, 160.f});
+
+	// Order must match the labels passed to the menu list.
+	enum class MainMenuOption
 	{
-		throw std::runtime_error("Missing font: assets/fonts/menu.ttf");
-	}
+		StartGame,
+		Options,
+		About,
+		Quit
+	};
+}
+
+MainMenuScreen::MainMenuScreen(sf::RenderWindow& renderWindow, const sf::Font& menuFont, ScreenChanger screenChanger)
+	: window(renderWindow), font(menuFont), changeScreen(std::move(screenChanger)),
+	  menuList(menuFont, {"Start Game", "Options", "About", "Quit"}, {MenuContentLeft, 330.f},
+		  MenuPanelWidth - 2.f * MenuContentLeft),
+	  logo("VALL-E", LogoBounds)
+{
 }
 
 void MainMenuScreen::HandleEvent(const sf::Event& event)
 {
-	if (const auto* keyPressed = event.getIf<sf::Event::KeyPressed>())
+	if (const auto activatedIndex = menuList.HandleEvent(event, window))
 	{
-		if (keyPressed->code == sf::Keyboard::Key::Up)
-		{
-			selectedIndex = (selectedIndex + options.size() - 1) % options.size();
-		}
-		else if (keyPressed->code == sf::Keyboard::Key::Down)
-		{
-			selectedIndex = (selectedIndex + 1) % options.size();
-		}
-		else if (keyPressed->code == sf::Keyboard::Key::Enter)
-		{
-			ActivateSelectedOption();
-		}
+		ActivateOption(*activatedIndex);
 	}
-	else if (const auto* mouseMoved = event.getIf<sf::Event::MouseMoved>())
-	{
-		if (const auto hoveredIndex = FindOptionAt(mouseMoved->position))
-		{
-			selectedIndex = *hoveredIndex;
-		}
-	}
-	else if (const auto* mousePressed = event.getIf<sf::Event::MouseButtonPressed>())
-	{
-		const auto clickedIndex = FindOptionAt(mousePressed->position);
-		if (mousePressed->button == sf::Mouse::Button::Left && clickedIndex)
-		{
-			selectedIndex = *clickedIndex;
-			ActivateSelectedOption();
-		}
-	}
+}
+
+void MainMenuScreen::Update(float deltaSeconds)
+{
+	menuList.Update(deltaSeconds);
 }
 
 void MainMenuScreen::Draw(sf::RenderWindow& target)
 {
 	const sf::Vector2f viewSize = target.getView().getSize();
 
-	DrawSpritePlaceholder(target, {viewSize.x / 2.f - 200.f, 70.f}, {400.f, 140.f}, "LOGO");
-	DrawSpritePlaceholder(target, {viewSize.x - 136.f, 16.f}, {120.f, 48.f}, "Profile");
+	DrawMenuBackground(target);
+	target.draw(logo);
+	DrawSpritePlaceholder(target, font, {viewSize.x - 136.f, 16.f}, {120.f, 48.f}, "Profile");
+	DrawSpritePlaceholder(target, font, {viewSize.x * 0.72f, viewSize.y - 300.f}, {120.f, 180.f}, "PLAYER");
 
-	for (std::size_t index = 0; index < options.size(); ++index)
-	{
-		sf::Text option = MakeOptionText(index);
-		option.setFillColor(index == selectedIndex ? sf::Color::Yellow : sf::Color::White);
-		target.draw(option);
-	}
+	menuList.Draw(target);
+
+	sf::Text hint(font, "Arrow keys or mouse to navigate, Enter to select", 18);
+	hint.setPosition({MenuContentLeft, viewSize.y - 60.f});
+	hint.setFillColor(sf::Color(255, 255, 255, 170));
+	target.draw(hint);
 }
 
-void MainMenuScreen::ActivateSelectedOption()
+void MainMenuScreen::ActivateOption(std::size_t index)
 {
-	// shortcut: only Quit acts, wire Start Game / Options / About when their screens exist
-	if (options[selectedIndex] == "Quit")
+	// shortcut: Start Game and About do nothing yet, wire them when their screens exist
+	switch (static_cast<MainMenuOption>(index))
 	{
+	case MainMenuOption::Options:
+		changeScreen(std::make_unique<SettingsScreen>(window, font, changeScreen));
+		break;
+	case MainMenuOption::Quit:
 		window.close();
+		break;
+	default:
+		break;
 	}
-}
-
-sf::Text MainMenuScreen::MakeCenteredText(const std::string& string, unsigned int characterSize,
-	sf::Vector2f center) const
-{
-	sf::Text text(font, string, characterSize);
-	const sf::FloatRect bounds = text.getLocalBounds();
-	text.setOrigin(bounds.position + bounds.size / 2.f);
-	text.setPosition(center);
-	return text;
-}
-
-sf::Text MainMenuScreen::MakeOptionText(std::size_t index) const
-{
-	const float centerX = window.getView().getSize().x / 2.f;
-	return MakeCenteredText(options[index], 32, {centerX, 300.f + 60.f * static_cast<float>(index)});
-}
-
-std::optional<std::size_t> MainMenuScreen::FindOptionAt(sf::Vector2i pixelPosition) const
-{
-	const sf::Vector2f position = window.mapPixelToCoords(pixelPosition);
-	for (std::size_t index = 0; index < options.size(); ++index)
-	{
-		if (MakeOptionText(index).getGlobalBounds().contains(position))
-		{
-			return index;
-		}
-	}
-	return std::nullopt;
-}
-
-void MainMenuScreen::DrawSpritePlaceholder(sf::RenderWindow& target, sf::Vector2f position, sf::Vector2f size,
-	const std::string& label) const
-{
-	sf::RectangleShape box(size);
-	box.setPosition(position);
-	box.setFillColor(sf::Color(0, 0, 0, 80));
-	box.setOutlineColor(sf::Color::White);
-	box.setOutlineThickness(2.f);
-	target.draw(box);
-
-	target.draw(MakeCenteredText(label, 20, position + size / 2.f));
 }

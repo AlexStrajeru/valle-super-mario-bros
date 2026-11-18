@@ -146,7 +146,7 @@ Every use case must have an entry point in the Logic API (a command) or be purel
 | ID | Use case | Command (UI → Logic) | Events (Logic → UI) | UI scene |
 |---|---|---|---|---|
 | UC-01 | Manage profiles | `IProfileManager` create / select / delete | – | Profile select |
-| UC-02 | Start game | `IGame::Produce(levelPath)` | `OnStatusChanged(Running)` | Main menu |
+| UC-02 | Start game | `IGame::Produce(levelPaths)` | `OnStatusChanged(Running)` | Main menu |
 | UC-03 | Select level | `ILevelCatalog` queries | – | Level select |
 | UC-04 | Configure settings | `IPreferences` get / set / save | – | Settings |
 | UC-05 | Change display mode | – (UI only) | – | Settings, hotkey |
@@ -163,11 +163,11 @@ Every use case must have an entry point in the Logic API (a command) or be purel
 | UC-17 | Hit block | – (result of a collision) | `OnBlockHit`, `OnEntitySpawned` | Game |
 | UC-18 | Defeat enemy | – (result of a collision) | `OnEnemyDefeated`, `OnScoreChanged` | Game |
 | UC-19 | Pause and resume | `PressAction(Pause)` | `OnStatusChanged(Paused / Running)` | Pause overlay |
-| UC-20 | Complete level | – (reaching the flagpole) | `OnStatusChanged(LevelCompleted)` | Level complete |
-| UC-21 | Retry after losing | `IGame::Restart()` | `OnPlayerDied`, `OnStatusChanged(GameOver)` | Game over |
+| UC-20 | Complete level | – (reaching the flagpole); then `IGame::StartNextLevel()` if `HasNextLevel()` (score, coins, lives and form carry over) | `OnStatusChanged(LevelCompleted)`, then `OnStatusChanged(Running)` | Level complete |
+| UC-21 | Retry after losing | `IGame::Restart()` (new run from the first level, counters reset) | `OnPlayerDied`, `OnStatusChanged(GameOver)` | Game over |
 | UC-30 | Choose costume | profile stores the selected costume id | – | Costume select |
 | UC-31 | Edit level | `ILevelEditor` | – | Level editor |
-| UC-32 | Play custom level | `IGame::Produce(customLevelPath)` | as UC-10 | Level editor, Game |
+| UC-32 | Play custom level | `IGame::Produce({customLevelPath})` | as UC-10 | Level editor, Game |
 
 `IProfileManager`, `ILevelCatalog`, `IPreferences` and `ILevelEditor` do not exist in the class diagram yet; see [section 10](#10-class-diagram-changes-this-plan-requires).
 

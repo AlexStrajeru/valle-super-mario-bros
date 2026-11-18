@@ -62,11 +62,29 @@
   <ItemGroup>
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\MainMenuScreen.cpp" />
+    <ClCompile Include="src\MenuCommon.cpp" />
+    <ClCompile Include="src\MenuList.cpp" />
+    <ClCompile Include="src\SettingsScreen.cpp" />
+    <ClCompile Include="src\Tiles\TileAtlas.cpp" />
+    <ClCompile Include="src\Tiles\TileCanvas.cpp" />
+    <ClCompile Include="src\Tiles\TileGenerators.cpp" />
+    <ClCompile Include="src\Tiles\TileLogo.cpp" />
+    <ClCompile Include="src\Tiles\TileMapRenderer.cpp" />
   </ItemGroup>
 
   <ItemGroup>
     <ClInclude Include="src\IScreen.h" />
     <ClInclude Include="src\MainMenuScreen.h" />
+    <ClInclude Include="src\MenuCommon.h" />
+    <ClInclude Include="src\MenuList.h" />
+    <ClInclude Include="src\SettingsScreen.h" />
+    <ClInclude Include="src\Tiles\ETileArt.h" />
+    <ClInclude Include="src\Tiles\ITileGenerator.h" />
+    <ClInclude Include="src\Tiles\TileAtlas.h" />
+    <ClInclude Include="src\Tiles\TileCanvas.h" />
+    <ClInclude Include="src\Tiles\TileGenerators.h" />
+    <ClInclude Include="src\Tiles\TileLogo.h" />
+    <ClInclude Include="src\Tiles\TileMapRenderer.h" />
   </ItemGroup>
 
   <ItemGroup>

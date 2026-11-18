@@ -2,30 +2,25 @@
 
 #include <SFML/Graphics.hpp>
 
-#include <optional>
-#include <string>
-#include <vector>
-
 #include "IScreen.h"
+#include "MenuList.h"
+#include "Tiles/TileLogo.h"
 
 class MainMenuScreen : public IScreen
 {
 public:
-	MainMenuScreen(sf::RenderWindow& renderWindow);
+	MainMenuScreen(sf::RenderWindow& renderWindow, const sf::Font& menuFont, ScreenChanger screenChanger);
 
 	void HandleEvent(const sf::Event& event) override;
+	void Update(float deltaSeconds) override;
 	void Draw(sf::RenderWindow& target) override;
 
 private:
-	void ActivateSelectedOption();
-	sf::Text MakeCenteredText(const std::string& string, unsigned int characterSize, sf::Vector2f center) const;
-	sf::Text MakeOptionText(std::size_t index) const;
-	std::optional<std::size_t> FindOptionAt(sf::Vector2i pixelPosition) const;
-	void DrawSpritePlaceholder(sf::RenderWindow& target, sf::Vector2f position, sf::Vector2f size,
-		const std::string& label) const;
+	void ActivateOption(std::size_t index);
 
 	sf::RenderWindow& window;
-	sf::Font font;
-	std::vector<std::string> options;
-	std::size_t selectedIndex = 0;
+	const sf::Font& font;
+	ScreenChanger changeScreen;
+	MenuList menuList;
+	TileLogo logo;
 };
