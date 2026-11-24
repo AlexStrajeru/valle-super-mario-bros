@@ -17,6 +17,7 @@ namespace valle
 	//   profile.0.name=Luca
 	//   profile.0.unlockedLevels=2
 	//   profile.0.bestScore=4300
+	//   profile.0.character=2           zero-based, in the UI's numbering
 	//
 	// Profiles with an invalid or repeated name in the file are skipped when loading.
 	class ProfileManager : public IProfileManager
@@ -32,6 +33,7 @@ namespace valle
 		void SelectProfile(std::size_t index) override;
 		void RecordLevelCompleted(int levelIndex) override;
 		void RecordScore(int score) override;
+		void SetActiveCharacter(int characterIndex) override;
 		void Save() const override;
 
 	private:

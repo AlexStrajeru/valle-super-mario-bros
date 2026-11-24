@@ -65,7 +65,8 @@ namespace valle
 				m_activeIndex = m_profiles.size();
 			}
 			m_profiles.emplace_back(name, file.GetInt(MakeProfileKey(index, "unlockedLevels"), 1),
-			                        file.GetInt(MakeProfileKey(index, "bestScore"), 0));
+			                        file.GetInt(MakeProfileKey(index, "bestScore"), 0),
+			                        file.GetInt(MakeProfileKey(index, "character"), 0));
 		}
 	}
 
@@ -98,7 +99,7 @@ namespace valle
 		{
 			throw std::invalid_argument("There can be at most " + std::to_string(MaxProfileCount) + " profiles");
 		}
-		m_profiles.emplace_back(name, 1, 0);
+		m_profiles.emplace_back(name, 1, 0, 0);
 		m_activeIndex = m_profiles.size() - 1;
 		return *m_activeIndex;
 	}
@@ -148,6 +149,14 @@ namespace valle
 		}
 	}
 
+	void ProfileManager::SetActiveCharacter(int characterIndex)
+	{
+		if (Profile* profile = GetActiveProfile())
+		{
+			profile->SetCharacterIndex(characterIndex);
+		}
+	}
+
 	void ProfileManager::Save() const
 	{
 		KeyValueFile file;
@@ -159,6 +168,7 @@ namespace valle
 			file.Set(MakeProfileKey(index, "name"), profile.GetName());
 			file.SetInt(MakeProfileKey(index, "unlockedLevels"), profile.GetUnlockedLevelCount());
 			file.SetInt(MakeProfileKey(index, "bestScore"), profile.GetBestScore());
+			file.SetInt(MakeProfileKey(index, "character"), profile.GetCharacterIndex());
 		}
 		file.Save(m_filePath);
 	}

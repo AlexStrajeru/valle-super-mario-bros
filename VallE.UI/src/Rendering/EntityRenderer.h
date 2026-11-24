@@ -14,10 +14,14 @@
 class EntityRenderer
 {
 public:
+	// The player is drawn as this character (index into CharacterSkins::All).
+	explicit EntityRenderer(std::size_t characterIndex = 0);
+
 	void Draw(sf::RenderTarget& target, const valle::IEntity& entity, const TileAtlas& tileAtlas) const;
 	// The player in the pose chosen by PlayerAnimation, at the player's position and facing.
 	void DrawPlayer(sf::RenderTarget& target, const valle::IPlayer& player, const PlayerPose& pose) const;
 
 private:
 	SpriteAtlas m_spriteAtlas;
+	std::size_t m_characterIndex;
 };

@@ -302,7 +302,8 @@ namespace valle
 	{
 		const PhysicsBody& body = GetBody();
 		const int direction = GetInputDirection();
-		if (body.isGrounded && direction != 0 && !IsCrouching())
+		// Also in the air: the player turns to the pressed direction even before the momentum changes.
+		if (direction != 0 && !IsCrouching())
 		{
 			SetFacing(direction > 0 ? EDirection::Right : EDirection::Left);
 		}

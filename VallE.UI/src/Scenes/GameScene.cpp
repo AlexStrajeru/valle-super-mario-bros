@@ -10,6 +10,7 @@
 #include "Scenes/MainMenuScene.h"
 #include "Scenes/PauseScene.h"
 #include "Scenes/SceneManager.h"
+#include "Sprites/CharacterSkins.h"
 #include "Widgets/MenuCommon.h"
 
 namespace
@@ -32,6 +33,7 @@ namespace
 GameScene::GameScene(SceneContext& sceneContext, std::size_t firstLevel)
     : context(sceneContext), firstLevelIndex(firstLevel),
       game(valle::IGame::Produce(CollectLevelPaths(sceneContext.levels, firstLevel))),
+      entityRenderer(CharacterSkins::GetActiveCharacter(sceneContext.profiles)),
       statusLabel(sceneContext.font, "", 40, EAnchor::Center), hud(sceneContext.font, *game),
       audio(sceneContext.audio, *game), effects(sceneContext.font, *game)
 {

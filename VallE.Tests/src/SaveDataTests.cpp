@@ -187,6 +187,7 @@ TEST_F(SaveDataTest, ANewProfileBecomesActiveAndStartsAtTheFirstLevel)
 	EXPECT_EQ(profiles->GetProfile(second).GetName(), "Rares");
 	EXPECT_EQ(profiles->GetProfile(second).GetUnlockedLevelCount(), 1);
 	EXPECT_EQ(profiles->GetProfile(second).GetBestScore(), 0);
+	EXPECT_EQ(profiles->GetProfile(second).GetCharacterIndex(), 0);
 }
 
 TEST_F(SaveDataTest, CreateProfileRejectsBadTakenAndTooManyNames)
@@ -241,6 +242,53 @@ TEST_F(SaveDataTest, ProfilesAreSavedAndLoadedBack)
 	EXPECT_EQ(loaded->GetProfile(0).GetUnlockedLevelCount(), 2);
 	EXPECT_EQ(loaded->GetProfile(0).GetBestScore(), 900);
 	EXPECT_EQ(loaded->GetProfile(1).GetName(), "Rares");
+}
+
+TEST_F(SaveDataTest, TheCharacterIsChosenOnTheActiveProfileOnly)
+{
+	const std::unique_ptr<IProfileManager> profiles = IProfileManager::Produce(folder / "profiles.txt");
+	profiles->CreateProfile("Luca");
+	profiles->CreateProfile("Rares");
+	profiles->SelectProfile(0);
+
+	profiles->SetActiveCharacter(2);
+
+	EXPECT_EQ(profiles->GetProfile(0).GetCharacterIndex(), 2);
+	EXPECT_EQ(profiles->GetProfile(1).GetCharacterIndex(), 0);
+}
+
+TEST_F(SaveDataTest, ANegativeCharacterCountsAsTheFirst)
+{
+	const std::unique_ptr<IProfileManager> profiles = IProfileManager::Produce(folder / "profiles.txt");
+	profiles->CreateProfile("Luca");
+
+	profiles->SetActiveCharacter(-3);
+
+	EXPECT_EQ(profiles->GetProfile(0).GetCharacterIndex(), 0);
+}
+
+TEST_F(SaveDataTest, ChoosingACharacterWithoutAnActiveProfileDoesNothing)
+{
+	const std::unique_ptr<IProfileManager> profiles = IProfileManager::Produce(folder / "profiles.txt");
+
+	profiles->SetActiveCharacter(1);
+
+	EXPECT_EQ(profiles->GetProfileCount(), 0u);
+}
+
+TEST_F(SaveDataTest, TheCharacterIsSavedAndLoadedBack)
+{
+	const std::unique_ptr<IProfileManager> saved = IProfileManager::Produce(folder / "profiles.txt");
+	saved->CreateProfile("Luca");
+	saved->SetActiveCharacter(3);
+	saved->CreateProfile("Rares");
+	saved->Save();
+
+	const std::unique_ptr<IProfileManager> loaded = IProfileManager::Produce(folder / "profiles.txt");
+
+	ASSERT_EQ(loaded->GetProfileCount(), 2u);
+	EXPECT_EQ(loaded->GetProfile(0).GetCharacterIndex(), 3);
+	EXPECT_EQ(loaded->GetProfile(1).GetCharacterIndex(), 0);
 }
 
 TEST_F(SaveDataTest, DeletingAProfileKeepsTheActiveOneWhenPossible)
