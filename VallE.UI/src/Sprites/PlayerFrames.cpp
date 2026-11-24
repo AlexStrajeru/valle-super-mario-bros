@@ -74,6 +74,34 @@ namespace PlayerFrames
 			".KHHHK....KHHHK.",
 			".KKKKK....KKKKK.",
 		};
+		// Running: arms pumping and a longer stride than walking.
+		const Rows SmallRunReachBody = {
+			"...KKCOOOOCKK...",
+			"..KCCCOWWOCSSK..",
+			"..KSKOOOOOOKKK..",
+			"...KKOOOOOOK....",
+			".KOOK....KOOK...",
+			"KHHK......KHHHK.",
+			"KKK.......KKKKK.",
+		};
+		const Rows SmallRunPassingBody = {
+			"...KKCOOOOCKK...",
+			"...KCCOWWOCSK...",
+			"...KSOOOOOOKK...",
+			"....KOOOOOOK....",
+			"....KOOKKOOOK...",
+			"....KHHK.KHHHK..",
+			"....KKKK.KKKKK..",
+		};
+		const Rows SmallRunPushBody = {
+			"...KKCOOOOCKK...",
+			"..KSSCOWWOCCK...",
+			"..KKKOOOOOOKSK..",
+			"....KOOOOOOKK...",
+			"...KOOK...KOOK..",
+			"..KHHHK..KHHK...",
+			"..KKKKK..KKKK...",
+		};
 		const Rows SmallJumpBody = {
 			".KKKCOOOOCKKK...",
 			"KSSCCOWWOCCSSK..",
@@ -82,6 +110,16 @@ namespace PlayerFrames
 			"..KOOK..KOOK....",
 			".KHHK....KHHK...",
 			".KKK......KKK...",
+		};
+		// Falling: arms out, legs hanging together.
+		const Rows SmallFallBody = {
+			".KKKCOOOOCKKK...",
+			"KSKCCOWWOCCKSK..",
+			"KK.KOOOOOOOK.KK.",
+			"...KOOOOOOOK....",
+			"....KOOKKOOK....",
+			"....KHHKKHHK....",
+			"....KKKKKKKK....",
 		};
 		const Rows SmallSkidBody = {
 			"..KKCOOOOCKK....",
@@ -191,6 +229,39 @@ namespace PlayerFrames
 			".KHHHHK..KHHHHK.",
 			".KKKKKK..KKKKKK.",
 		};
+		const Rows BigRunReachLegs = {
+			"...KOOOKKOOOK...",
+			"..KOOOK..KOOOK..",
+			".KOOOK....KOOOK.",
+			".KOOK......KOOK.",
+			"KOOK........KOOK",
+			"KHHK.......KHHHK",
+			"KHHK.......KHHHK",
+			"KHHHK......KHHHK",
+			"KKKKK......KKKKK",
+		};
+		const Rows BigRunPassingLegs = {
+			"....KOOOOOOK....",
+			"....KOOOOOOK....",
+			"....KOOOKOOOK...",
+			"....KOOK.KOOOK..",
+			"....KOOK..KOOK..",
+			"....KHHK..KOOK..",
+			"...KHHHK..KHHHK.",
+			"...KHHHK..KHHHK.",
+			"...KKKKK..KKKKK.",
+		};
+		const Rows BigRunPushLegs = {
+			"...KOOOKKOOOK...",
+			"...KOOOK.KOOOK..",
+			"..KOOOK...KOOOK.",
+			".KOOOK.....KOOK.",
+			".KOOK......KOOK.",
+			"KHHHK......KHHK.",
+			"KHHHK......KHHK.",
+			"KHHHK.....KHHHK.",
+			"KKKKK.....KKKKK.",
+		};
 		const Rows BigSkidLegs = {
 			"...KOOOKKOOOK...",
 			"....KOOOKKOOOK..",
@@ -224,6 +295,28 @@ namespace PlayerFrames
 			"KHHHK......KHHHK",
 			"KKKKK......KKKKK",
 		};
+		const Rows BigFallBody = {
+			"...KKCCCCCCKK...",
+			"KK.KCCCCCCCCK.KK",
+			"KSKCCOCCCCOCCKSK",
+			".KKCCOCCCCOCCKK.",
+			"...KCOOOOOOCK...",
+			"...KOOWOOWOOK...",
+			"...KOOOOOOOOK...",
+			"...KOOOOOOOOK...",
+			"...KOOOOOOOOK...",
+			"...KOOOOOOOOK...",
+			"...KOOOKKOOOK...",
+			"...KOOOKKOOOK...",
+			"...KOOOKKOOOK...",
+			"....KOOK.KOOK...",
+			"....KOOK.KOOK...",
+			"....KOOK.KOOK...",
+			"...KHHHK.KHHHK..",
+			"...KHHHK.KHHHK..",
+			"...KHHHK.KHHHK..",
+			"...KKKKK.KKKKK..",
+		};
 		const Rows BigCrouchBody = {
 			"..KKCCCCCCCCKK..",
 			".KSKCOOOOOOCKSK.",
@@ -239,7 +332,7 @@ namespace PlayerFrames
 	} // namespace
 
 	// Both sets list their frames in EFrame order.
-	static_assert(ToIndex(EFrame::Count) == 8, "update SmallFrames and BigFrames when EFrame changes");
+	static_assert(ToIndex(EFrame::Count) == 12, "update SmallFrames and BigFrames when EFrame changes");
 
 	const FrameSet& SmallFrames()
 	{
@@ -249,7 +342,11 @@ namespace PlayerFrames
 			Stack({Blank(1), SmallHead, SmallContactBody}),
 			Stack({Blank(1), SmallHead, SmallPassingBody}),
 			Stack({Blank(1), SmallHead, SmallStrideBody}),
+			Stack({Blank(1), SmallHead, SmallRunReachBody}),
+			Stack({Blank(1), SmallHead, SmallRunPassingBody}),
+			Stack({Blank(1), SmallHead, SmallRunPushBody}),
 			Stack({Blank(1), SmallHead, SmallJumpBody}),
+			Stack({Blank(1), SmallHead, SmallFallBody}),
 			Stack({Blank(1), SmallHead, SmallSkidBody}),
 			Stack({Blank(3), SmallHead, SmallCrouchBody}),
 			Stack({SmallDead}),
@@ -264,7 +361,11 @@ namespace PlayerFrames
 			Stack({BigHead, BigTorso, BigContactLegs}),
 			Stack({BigHead, BigTorso, BigPassingLegs}),
 			Stack({BigHead, BigTorso, BigStrideLegs}),
+			Stack({BigHead, BigTorso, BigRunReachLegs}),
+			Stack({BigHead, BigTorso, BigRunPassingLegs}),
+			Stack({BigHead, BigTorso, BigRunPushLegs}),
 			Stack({BigHead, BigJumpBody}),
+			Stack({BigHead, BigFallBody}),
 			Stack({BigHead, BigTorso, BigSkidLegs}),
 			Stack({Blank(10), BigHead, BigCrouchBody}),
 			// A player who dies while big looks the same as a small one, standing on the same feet.

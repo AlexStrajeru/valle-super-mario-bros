@@ -10,30 +10,37 @@ namespace
 	using PlayerFrames::EFrame;
 	using PlayerFrames::ToIndex;
 
-	constexpr float WalkSecondsPerFrame = 0.1f;
-	// Tiles per second at which the walk cycle plays at its own pace (the player's top walking speed).
-	constexpr float WalkCycleReferenceSpeed = 6.f;
-	constexpr float MinimumWalkRate = 0.5f;
-	constexpr float MaximumWalkRate = 2.f;
+	constexpr float StepSecondsPerFrame = 0.1f;
+	// Tiles per second at which the walk and run cycles play at their own pace (the player's top walking speed).
+	constexpr float CycleReferenceSpeed = 6.f;
+	constexpr float MinimumCycleRate = 0.5f;
+	constexpr float MaximumCycleRate = 2.f;
 	// How quickly the smoothed speed follows the measured one, per second.
 	constexpr float SpeedSmoothing = 12.f;
 	// Clips with a single frame never change, whatever the frame time.
 	constexpr float StillSecondsPerFrame = 1.f;
+	// Growing, shrinking or catching fire: the old and the new form take turns for this long.
+	constexpr float FormTransitionSeconds = 0.6f;
+	constexpr float FormFlickerSeconds = 0.1f;
 } // namespace
 
 PlayerAnimation::PlayerAnimation()
 	: m_idle({ToIndex(EFrame::Idle)}, StillSecondsPerFrame),
 	  m_walk({ToIndex(EFrame::WalkContact), ToIndex(EFrame::WalkPassing), ToIndex(EFrame::WalkStride),
 	          ToIndex(EFrame::WalkPassing)},
-	         WalkSecondsPerFrame),
+	         StepSecondsPerFrame),
+	  m_run({ToIndex(EFrame::RunReach), ToIndex(EFrame::RunPassing), ToIndex(EFrame::RunPush),
+	         ToIndex(EFrame::RunPassing)},
+	        StepSecondsPerFrame),
 	  m_skid({ToIndex(EFrame::Skid)}, StillSecondsPerFrame),
 	  m_jump({ToIndex(EFrame::Jump)}, StillSecondsPerFrame),
+	  m_fall({ToIndex(EFrame::Fall)}, StillSecondsPerFrame),
 	  m_crouch({ToIndex(EFrame::Crouch)}, StillSecondsPerFrame),
 	  m_dead({ToIndex(EFrame::Dead)}, StillSecondsPerFrame, false)
 {
 }
 
-void PlayerAnimation::Update(valle::EPlayerAction action, float x, float deltaSeconds)
+void PlayerAnimation::Update(valle::EPlayerAction action, valle::EPlayerForm form, float x, float deltaSeconds)
 {
 	if (m_previousX && deltaSeconds > 0.f)
 	{
@@ -43,15 +50,38 @@ void PlayerAnimation::Update(valle::EPlayerAction action, float x, float deltaSe
 	}
 	m_previousX = x;
 
+	if (m_form && *m_form != form)
+	{
+		m_previousForm = *m_form;
+		m_transitionSecondsLeft = FormTransitionSeconds;
+	}
+	else
+	{
+		m_transitionSecondsLeft = std::max(0.f, m_transitionSecondsLeft - deltaSeconds);
+	}
+	m_form = form;
+
 	const float rate =
-	    m_speed ? std::clamp(*m_speed / WalkCycleReferenceSpeed, MinimumWalkRate, MaximumWalkRate) : 1.f;
+	    m_speed ? std::clamp(*m_speed / CycleReferenceSpeed, MinimumCycleRate, MaximumCycleRate) : 1.f;
 	m_animator.Play(ChooseClip(action));
 	m_animator.Update(deltaSeconds, rate);
 }
 
-std::size_t PlayerAnimation::GetFrame() const
+void PlayerAnimation::Reset()
 {
-	return m_animator.GetFrame();
+	m_previousX.reset();
+	m_speed.reset();
+	m_form.reset();
+	m_transitionSecondsLeft = 0.f;
+}
+
+PlayerPose PlayerAnimation::GetPose() const
+{
+	const valle::EPlayerForm form = m_form.value_or(valle::EPlayerForm::Small);
+	// Counted from the end of the transition, so it always finishes on the new form.
+	const bool isShowingPreviousForm =
+	    m_transitionSecondsLeft > 0.f && static_cast<int>(m_transitionSecondsLeft / FormFlickerSeconds) % 2 == 1;
+	return {isShowingPreviousForm ? m_previousForm : form, m_animator.GetFrame()};
 }
 
 const AnimationClip& PlayerAnimation::ChooseClip(valle::EPlayerAction action) const
@@ -59,13 +89,15 @@ const AnimationClip& PlayerAnimation::ChooseClip(valle::EPlayerAction action) co
 	switch (action)
 	{
 	case valle::EPlayerAction::Walking:
-	case valle::EPlayerAction::Running:
 		return m_walk;
+	case valle::EPlayerAction::Running:
+		return m_run;
 	case valle::EPlayerAction::Skidding:
 		return m_skid;
 	case valle::EPlayerAction::Jumping:
-	case valle::EPlayerAction::Falling:
 		return m_jump;
+	case valle::EPlayerAction::Falling:
+		return m_fall;
 	case valle::EPlayerAction::Crouching:
 		return m_crouch;
 	case valle::EPlayerAction::Dead:

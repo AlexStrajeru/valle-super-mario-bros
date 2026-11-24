@@ -9,8 +9,8 @@
 namespace valle
 {
 	// Brick or question block: one solid cell that the tile collisions treat like a tile (see TileMap).
-	// A question block releases its contents once and becomes Used; a brick breaks under a big player and
-	// only bumps under a small one.
+	// A question block releases its contents once and becomes Used (a mushroom becomes a Fire Flower for a big
+	// player); a brick breaks under a big player and only bumps under a small one.
 	class Block : public Entity
 	{
 	public:

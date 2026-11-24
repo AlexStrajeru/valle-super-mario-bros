@@ -33,7 +33,7 @@ GameScene::GameScene(SceneContext& sceneContext, std::size_t firstLevel)
     : context(sceneContext), firstLevelIndex(firstLevel),
       game(valle::IGame::Produce(CollectLevelPaths(sceneContext.levels, firstLevel))),
       statusLabel(sceneContext.font, "", 40, EAnchor::Center), hud(sceneContext.font, *game),
-      audio(sceneContext.audio, *game)
+      audio(sceneContext.audio, *game), effects(sceneContext.font, *game)
 {
 	game->AddObserver(this);
 }
@@ -66,8 +66,9 @@ void GameScene::Update(float deltaSeconds)
 {
 	elapsedSeconds += deltaSeconds;
 	game->Update(deltaSeconds);
+	effects.Update(deltaSeconds);
 	const valle::IEntity& player = game->GetPlayer().AsEntity();
-	playerAnimation.Update(game->GetPlayer().GetAction(), player.GetX(), deltaSeconds);
+	playerAnimation.Update(game->GetPlayer().GetAction(), game->GetPlayer().GetForm(), player.GetX(), deltaSeconds);
 	const valle::ILevel& level = game->GetLevel();
 	camera.Follow(player.GetX() + player.GetWidth() / 2.f, static_cast<float>(level.GetWidth()),
 	              static_cast<float>(level.GetHeight()), context.display.GetLayout());
@@ -84,6 +85,11 @@ void GameScene::Draw(sf::RenderTarget& target)
 void GameScene::OnCovered()
 {
 	ReleaseAllInput();
+}
+
+void GameScene::OnLevelStarted()
+{
+	playerAnimation.Reset();
 }
 
 void GameScene::OnStatusChanged(valle::EGameStatus newStatus)
@@ -208,12 +214,16 @@ void GameScene::DrawWorld(sf::RenderTarget& target)
 	    game->GetPlayer().IsInvincible() && static_cast<int>(elapsedSeconds * InvincibilityBlinkRate * 2.f) % 2 == 1;
 	for (const valle::IEntity* entity : game->GetEntities())
 	{
-		if (isPlayerBlinkedOut && entity->GetType() == valle::EEntityType::Player)
+		if (entity->GetType() != valle::EEntityType::Player)
 		{
-			continue;
+			entityRenderer.Draw(target, *entity, *tileAtlas);
 		}
-		entityRenderer.Draw(target, *entity, *tileAtlas, game->GetPlayer().GetForm(), playerAnimation.GetFrame());
+		else if (!isPlayerBlinkedOut)
+		{
+			entityRenderer.DrawPlayer(target, game->GetPlayer(), playerAnimation.GetPose());
+		}
 	}
+	effects.Draw(target);
 }
 
 void GameScene::DrawStatusMessage(sf::RenderTarget& target)

@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "CollisionSystem.h"
+#include "Enemy.h"
 #include "PhysicsConfig.h"
 #include "PhysicsSystem.h"
 
@@ -62,6 +64,7 @@ namespace valle
 	void Player::Update(float duration, IGameContext& context)
 	{
 		m_invincibilityTimer = std::max(0.f, m_invincibilityTimer - duration);
+		UpdateHitboxHeight(context.GetTileMap());
 		UpdateHorizontalVelocity(duration);
 		TryStartJump(context);
 
@@ -78,6 +81,7 @@ namespace valle
 		m_coyoteTimer = GetBody().isGrounded ? PhysicsConfig::CoyoteTime : std::max(0.f, m_coyoteTimer - duration);
 		m_jumpBufferTimer = std::max(0.f, m_jumpBufferTimer - duration);
 		UpdateFacingAndAction();
+		TryThrowFireball(context);
 	}
 
 	void Player::SetActionHeld(EInputAction action, bool isHeld)
@@ -104,38 +108,40 @@ namespace valle
 			m_held.crouch = isHeld;
 			break;
 		case EInputAction::Fire:
+			if (isHeld && !m_held.fire)
+			{
+				m_isFireballRequested = true;
+			}
+			m_held.fire = isHeld;
+			break;
 		case EInputAction::Pause:
-			// Fireballs come with the Fire form (Target tier); Pause is handled by Game.
+			// Handled by Game.
 			break;
 		}
 	}
 
 	void Player::OnCollision(Entity& other, ECollisionSide side, IGameContext& context)
 	{
-		// Only live things interact: a stomped enemy or a dead player is just scenery.
-		if (m_action == EPlayerAction::Dead || other.GetState() != EEntityState::Normal)
+		if (m_action == EPlayerAction::Dead)
 		{
 			return;
 		}
 		switch (other.GetType())
 		{
 		case EEntityType::Goomba:
-			if (side == ECollisionSide::Bottom)
-			{
-				PhysicsBody& body = GetBody();
-				body.velocityY =
-				    -(m_held.jump ? PhysicsConfig::StompBounceSpeedJumpHeld : PhysicsConfig::StompBounceSpeed);
-				body.isGrounded = false;
-			}
-			else
-			{
-				TakeDamage(context);
-			}
+		case EEntityType::Koopa:
+			HitEnemy(other, side, context);
 			break;
 		case EEntityType::Mushroom:
 			if (m_form == EPlayerForm::Small)
 			{
 				SetForm(EPlayerForm::Big, context);
+			}
+			break;
+		case EEntityType::FireFlower:
+			if (m_form != EPlayerForm::Fire)
+			{
+				SetForm(m_form == EPlayerForm::Small ? EPlayerForm::Big : EPlayerForm::Fire, context);
 			}
 			break;
 		default:
@@ -166,16 +172,64 @@ namespace valle
 		m_invincibilityTimer = 0.f;
 	}
 
+	void Player::HitEnemy(const Entity& other, ECollisionSide side, IGameContext& context)
+	{
+		// Goomba and Koopa are the enemy types; both derive from Enemy.
+		const auto& enemy = static_cast<const Enemy&>(other);
+		if (side == ECollisionSide::Bottom && enemy.CanBeStomped())
+		{
+			PhysicsBody& body = GetBody();
+			body.velocityY = -(m_held.jump ? PhysicsConfig::StompBounceSpeedJumpHeld : PhysicsConfig::StompBounceSpeed);
+			body.isGrounded = false;
+		}
+		else if (enemy.IsHarmful())
+		{
+			TakeDamage(context);
+		}
+	}
+
+	void Player::TryThrowFireball(IGameContext& context)
+	{
+		if (!m_isFireballRequested)
+		{
+			return;
+		}
+		m_isFireballRequested = false;
+		if (m_form != EPlayerForm::Fire || IsCrouching())
+		{
+			return;
+		}
+		// From the hand on the side the player faces.
+		const PhysicsBody& body = GetBody();
+		const bool isFacingRight = GetFacing() == EDirection::Right;
+		const float x = isFacingRight ? body.GetRight() : body.x - PhysicsConfig::FireballSize;
+		const float y = body.y + (body.height - PhysicsConfig::FireballSize) / 2.f;
+		context.SpawnFireball(x, y, GetFacing());
+	}
+
 	void Player::SetForm(EPlayerForm form, IGameContext& context)
 	{
-		PhysicsBody& body = GetBody();
-		const float bottom = body.GetBottom();
-		// shortcut: growing under a low ceiling can leave the head inside a block; add crouch-sliding out of it
-		// if playtests hit that.
-		body.height = GetHeightFor(form);
-		body.y = bottom - body.height;
 		m_form = form;
+		UpdateHitboxHeight(context.GetTileMap());
 		context.ReportPlayerFormChanged(form);
+	}
+
+	void Player::UpdateHitboxHeight(const TileMap& tileMap)
+	{
+		const float targetHeight = IsCrouching() ? PhysicsConfig::SmallPlayerHeight : GetHeightFor(m_form);
+		PhysicsBody& body = GetBody();
+		if (targetHeight == body.height)
+		{
+			return;
+		}
+		PhysicsBody resized = body;
+		resized.height = targetHeight;
+		resized.y = body.GetBottom() - targetHeight;
+		if (targetHeight < body.height || CollisionSystem::IsAreaFree(resized, tileMap))
+		{
+			body.height = resized.height;
+			body.y = resized.y;
+		}
 	}
 
 	int Player::GetInputDirection() const

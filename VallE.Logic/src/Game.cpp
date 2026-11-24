@@ -6,11 +6,35 @@
 #include <utility>
 
 #include "Block.h"
+#include "Enemy.h"
+#include "Fireball.h"
 #include "PhysicsConfig.h"
 #include "Points.h"
 
 namespace valle
 {
+	namespace
+	{
+		const std::int64_t StepsPerSecond = std::lround(1.f / PhysicsConfig::StepDuration);
+
+		bool Overlaps(const PhysicsBody& first, const PhysicsBody& second)
+		{
+			return first.x < second.GetRight() && second.x < first.GetRight() && first.y < second.GetBottom() &&
+			       second.y < first.GetBottom();
+		}
+
+		bool IsBlock(const Entity& entity)
+		{
+			return entity.GetType() == EEntityType::BrickBlock || entity.GetType() == EEntityType::QuestionBlock;
+		}
+
+		// Whole seconds, rounded up, so the timer shows 1 until it really runs out.
+		int ToWholeSeconds(std::int64_t steps)
+		{
+			return static_cast<int>((steps + StepsPerSecond - 1) / StepsPerSecond);
+		}
+	} // namespace
+
 	std::unique_ptr<IGame> IGame::Produce(const std::vector<std::string>& levelPaths)
 	{
 		return std::make_unique<Game>(levelPaths);
@@ -104,6 +128,11 @@ namespace valle
 		return m_lives;
 	}
 
+	int Game::GetRemainingTime() const
+	{
+		return ToWholeSeconds(m_timerSteps);
+	}
+
 	bool Game::HasNextLevel() const
 	{
 		return m_levelIndex + 1 < m_levelPaths.size();
@@ -143,10 +172,16 @@ namespace valle
 
 	void Game::CompleteLevel()
 	{
-		if (m_status == EGameStatus::Running)
+		if (m_status != EGameStatus::Running)
 		{
-			SetStatus(EGameStatus::LevelCompleted);
+			return;
 		}
+		const int timeBonus = GetRemainingTime() * Points::TimeBonusPerSecond;
+		if (timeBonus > 0)
+		{
+			ReportPointsAwarded(timeBonus, m_player->GetX(), m_player->GetY());
+		}
+		SetStatus(EGameStatus::LevelCompleted);
 	}
 
 	void Game::KillPlayer()
@@ -207,6 +242,7 @@ namespace valle
 		Block& block = static_cast<Block&>(*entity);
 		m_observerList.NotifyAll([&block](IGameObserver& observer) { observer.OnBlockHit(block); });
 		block.OnBumped(m_player->GetForm(), *this);
+		KnockOutEnemiesOn(cell);
 	}
 
 	void Game::ReportGoalReached()
@@ -235,6 +271,13 @@ namespace valle
 		m_observerList.NotifyAll([enemyType](IGameObserver& observer) { observer.OnEnemyDefeated(enemyType); });
 	}
 
+	void Game::ReportEnemyStomped(EEntityType enemyType, float x, float y)
+	{
+		ReportEnemyDefeated(enemyType);
+		ReportPointsAwarded(Points::StompedEnemy << std::min(m_stompChain, Points::MaxStompChainDoublings), x, y);
+		++m_stompChain;
+	}
+
 	void Game::ReportPlayerFormChanged(EPlayerForm newForm)
 	{
 		m_playerForm = newForm;
@@ -254,6 +297,19 @@ namespace valle
 		}
 	}
 
+	void Game::SpawnFireball(float x, float y, EDirection direction)
+	{
+		const auto isFlyingFireball = [](const std::unique_ptr<Entity>& entity) {
+			return entity->GetType() == EEntityType::Fireball && !entity->IsMarkedForRemoval();
+		};
+		const auto flying = std::ranges::count_if(m_entities, isFlyingFireball) +
+		                    std::ranges::count_if(m_spawnedEntities, isFlyingFireball);
+		if (flying < PhysicsConfig::MaxFireballs)
+		{
+			m_spawnedEntities.push_back(std::make_unique<Fireball>(m_nextEntityId++, x, y, direction));
+		}
+	}
+
 	void Game::Step()
 	{
 		++m_stepCount;
@@ -268,9 +324,19 @@ namespace valle
 			return;
 		}
 
+		UpdateTimer();
+		if (m_player->GetAction() == EPlayerAction::Dead)
+		{
+			return;
+		}
 		UpdateActivation();
 		const float previousPlayerBottom = m_player->GetBody().GetBottom();
 		m_player->Update(PhysicsConfig::StepDuration, *this);
+		// Landing ends the stomp chain; a stomp bounce leaves the ground, so the chain grows while it lasts.
+		if (m_player->IsGrounded())
+		{
+			m_stompChain = 0;
+		}
 		for (const std::unique_ptr<Entity>& entity : m_entities)
 		{
 			if (entity->IsActive() && !entity->IsMarkedForRemoval())
@@ -278,7 +344,8 @@ namespace valle
 				entity->Update(PhysicsConfig::StepDuration, *this);
 			}
 		}
-		ResolveEntityCollisions(previousPlayerBottom);
+		ResolvePlayerCollisions(previousPlayerBottom);
+		ResolveEntityPairs();
 		if (HasFallenIntoPit(m_player->GetBody()))
 		{
 			KillPlayer();
@@ -299,16 +366,33 @@ namespace valle
 	{
 		if (m_lives == 0)
 		{
+			// The run ends with everything it earned, the failed level included (best score, game-over screen).
 			SetStatus(EGameStatus::GameOver);
 			return;
 		}
+		// The level is played again from its start, so what was earned in it is lost; earlier levels keep theirs.
+		m_score = m_levelStartScore;
+		m_coins = m_levelStartCoins;
 		LoadLevel(m_levelIndex);
 	}
 
-	void Game::ResolveEntityCollisions(float previousPlayerBottom)
+	void Game::UpdateTimer()
 	{
-		// shortcut: only player-entity pairs; enemies pass through each other and a bumped block does not knock
-		// out the enemy standing on it. Add entity-entity pairs together with Koopa shells.
+		const int secondsBefore = GetRemainingTime();
+		m_timerSteps = std::max<std::int64_t>(0, m_timerSteps - 1);
+		const int secondsLeft = GetRemainingTime();
+		if (secondsLeft != secondsBefore)
+		{
+			m_observerList.NotifyAll([secondsLeft](IGameObserver& observer) { observer.OnTimeChanged(secondsLeft); });
+		}
+		if (m_timerSteps == 0)
+		{
+			KillPlayer();
+		}
+	}
+
+	void Game::ResolvePlayerCollisions(float previousPlayerBottom)
+	{
 		const PhysicsBody& playerBody = m_player->GetBody();
 		for (const std::unique_ptr<Entity>& entity : m_entities)
 		{
@@ -317,9 +401,7 @@ namespace valle
 				return;
 			}
 			const PhysicsBody& body = entity->GetBody();
-			const bool overlaps = playerBody.x < body.GetRight() && body.x < playerBody.GetRight() &&
-			                      playerBody.y < body.GetBottom() && body.y < playerBody.GetBottom();
-			if (!overlaps || !entity->IsActive() || entity->IsMarkedForRemoval())
+			if (!Overlaps(playerBody, body) || !entity->IsActive() || entity->IsMarkedForRemoval())
 			{
 				continue;
 			}
@@ -336,6 +418,57 @@ namespace valle
 		}
 	}
 
+	void Game::ResolveEntityPairs()
+	{
+		std::vector<Entity*> movers;
+		for (const std::unique_ptr<Entity>& entity : m_entities)
+		{
+			if (entity->IsActive() && !IsBlock(*entity))
+			{
+				movers.push_back(entity.get());
+			}
+		}
+		for (std::size_t first = 0; first < movers.size(); ++first)
+		{
+			for (std::size_t second = first + 1; second < movers.size(); ++second)
+			{
+				Entity& left = *movers[first];
+				Entity& right = *movers[second];
+				if (left.IsMarkedForRemoval() || right.IsMarkedForRemoval() ||
+				    !Overlaps(left.GetBody(), right.GetBody()))
+				{
+					continue;
+				}
+				const bool isFirstOnTheLeft = left.GetBody().GetCenterX() < right.GetBody().GetCenterX();
+				left.OnCollision(right, isFirstOnTheLeft ? ECollisionSide::Right : ECollisionSide::Left, *this);
+				right.OnCollision(left, isFirstOnTheLeft ? ECollisionSide::Left : ECollisionSide::Right, *this);
+			}
+		}
+	}
+
+	void Game::KnockOutEnemiesOn(TileCell cell)
+	{
+		// Standing on the block: the feet touch its top edge (a small tolerance for the float positions).
+		constexpr float StandingTolerance = 0.05f;
+		const float blockLeft = static_cast<float>(cell.column);
+		const float blockTop = static_cast<float>(cell.row);
+		for (const std::unique_ptr<Entity>& entity : m_entities)
+		{
+			auto* enemy = dynamic_cast<Enemy*>(entity.get());
+			if (enemy == nullptr)
+			{
+				continue;
+			}
+			const PhysicsBody& body = enemy->GetBody();
+			const bool isOnTop = std::abs(body.GetBottom() - blockTop) <= StandingTolerance &&
+			                     body.x < blockLeft + 1.f && blockLeft < body.GetRight();
+			if (isOnTop)
+			{
+				enemy->KnockOut(*this);
+			}
+		}
+	}
+
 	void Game::FinishStep()
 	{
 		for (const std::unique_ptr<Entity>& entity : m_entities)
@@ -348,7 +481,7 @@ namespace valle
 			{
 				continue;
 			}
-			if (entity->GetType() == EEntityType::BrickBlock || entity->GetType() == EEntityType::QuestionBlock)
+			if (IsBlock(*entity))
 			{
 				m_level->GetTileMap().ClearBlock(static_cast<const Block&>(*entity).GetCell());
 			}
@@ -387,8 +520,15 @@ namespace valle
 		m_spawnedEntities.clear();
 		m_unsimulatedTime = 0.f;
 		m_deathTimer = 0.f;
+		m_timerSteps = static_cast<std::int64_t>(m_level->GetInfo().timeLimit) * StepsPerSecond;
+		m_levelStartScore = m_score;
+		m_levelStartCoins = m_coins;
 		m_player = std::make_unique<Player>(m_nextEntityId++, m_level->GetPlayerSpawn(), m_playerForm);
 		SpawnEntities();
+		m_stompChain = 0;
+		m_observerList.NotifyAll([](IGameObserver& observer) { observer.OnLevelStarted(); });
+		const int secondsLeft = GetRemainingTime();
+		m_observerList.NotifyAll([secondsLeft](IGameObserver& observer) { observer.OnTimeChanged(secondsLeft); });
 	}
 
 	void Game::SpawnEntities()
@@ -400,7 +540,7 @@ namespace valle
 			{
 				continue;
 			}
-			if (spawn.type == EEntityType::BrickBlock || spawn.type == EEntityType::QuestionBlock)
+			if (IsBlock(*entity))
 			{
 				m_level->GetTileMap().SetBlock(spawn.cell, entity->GetId());
 			}
