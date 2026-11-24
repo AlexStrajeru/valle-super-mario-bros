@@ -523,3 +523,191 @@ TEST(GameTest, LosingALifeTakesAwayThePowerUp)
 
 	EXPECT_EQ(game.GetPlayer().GetForm(), valle::EPlayerForm::Small);
 }
+
+// --- Level timer -----------------------------------------------------------------------------------------------
+
+namespace
+{
+	// Flat ground with a two-second level timer.
+	valle::Game MakeTimedGame()
+	{
+		std::string text = testlevels::MakeLevelText(testlevels::FlatGround());
+		text.insert(text.find("---"), "time=2\n");
+		return valle::Game({"1-1.txt"},
+		                   [text](const std::string& /*path*/) { return valle::LevelParser::Parse(text); });
+	}
+} // namespace
+
+TEST(GameTest, TheTimerStartsAtTheLevelTimeAndKillsThePlayerWhenItRunsOut)
+{
+	valle::Game game = MakeTimedGame();
+	testing::NiceMock<MockGameObserver> observer;
+	game.AddObserver(&observer);
+	EXPECT_EQ(game.GetRemainingTime(), 2);
+
+	EXPECT_CALL(observer, OnTimeChanged(1)).Times(1);
+	EXPECT_CALL(observer, OnTimeChanged(0)).Times(1);
+	EXPECT_CALL(observer, OnPlayerDied(valle::Game::StartingLives - 1)).Times(1);
+	RunFor(game, 2.05f);
+	EXPECT_EQ(game.GetPlayer().GetAction(), valle::EPlayerAction::Dead);
+	testing::Mock::VerifyAndClearExpectations(&observer);
+
+	// The level starts again with its full time.
+	EXPECT_CALL(observer, OnTimeChanged(2)).Times(1);
+	RunFor(game, valle::PhysicsConfig::DeathPauseDuration);
+	EXPECT_EQ(game.GetRemainingTime(), 2);
+	game.RemoveObserver(&observer);
+}
+
+TEST(GameTest, CompletingALevelTurnsTheTimeLeftIntoPoints)
+{
+	valle::Game game = MakeFlatGame();
+	const int secondsLeft = game.GetRemainingTime();
+
+	game.CompleteLevel();
+
+	EXPECT_EQ(secondsLeft, 300);
+	EXPECT_EQ(game.GetScore(), secondsLeft * valle::Points::TimeBonusPerSecond);
+}
+
+// --- Entity pairs, bumped blocks and fireballs ---------------------------------------------------------------
+
+TEST(GameTest, BumpingABlockKnocksOutTheEnemyStandingOnIt)
+{
+	// A Goomba trapped between two hard blocks, on the brick right above the player.
+	valle::Game game({"1-1.txt"},
+	                 testlevels::LoaderFor({".HGH", "..B", "..M.......|", std::string(40, '#'), std::string(40, '#')}));
+	testing::NiceMock<MockGameObserver> observer;
+	game.AddObserver(&observer);
+	RunFor(game, 0.1f);
+
+	EXPECT_CALL(observer, OnEnemyDefeated(valle::EEntityType::Goomba)).Times(1);
+	JumpAndMeasureTop(game);
+
+	EXPECT_EQ(game.GetScore(), valle::Points::KnockedOutEnemy);
+	EXPECT_EQ(game.GetLives(), valle::Game::StartingLives);
+	game.RemoveObserver(&observer);
+}
+
+TEST(GameTest, WalkingEnemiesTurnAroundWhenTheyMeet)
+{
+	// The first Goomba turns at the hard block on column 3 and walks back into the second one.
+	valle::Game game({"1-1.txt"}, testlevels::LoaderFor({"...H.G.G.....................M.|", Ground, Ground}));
+	int secondGoombaId = 0;
+	float rightmostX = 0.f;
+	for (const valle::IEntity* entity : game.GetEntities())
+	{
+		if (entity->GetType() == valle::EEntityType::Goomba && entity->GetX() > rightmostX)
+		{
+			rightmostX = entity->GetX();
+			secondGoombaId = entity->GetId();
+		}
+	}
+
+	bool hasSecondGoombaTurned = false;
+	for (int frame = 0; frame < 180 && !hasSecondGoombaTurned; ++frame)
+	{
+		game.Update(1.f / 60.f);
+		for (const valle::IEntity* entity : game.GetEntities())
+		{
+			hasSecondGoombaTurned |=
+			    entity->GetId() == secondGoombaId && entity->GetFacing() == valle::EDirection::Right;
+		}
+	}
+
+	EXPECT_TRUE(hasSecondGoombaTurned);
+}
+
+TEST(GameTest, AtMostTwoFireballsFlyAtOnce)
+{
+	valle::Game game = MakeFlatGame();
+	const valle::IEntity& player = game.GetPlayer().AsEntity();
+
+	for (int throwCount = 0; throwCount < 3; ++throwCount)
+	{
+		game.SpawnFireball(player.GetX() + 1.f, player.GetY(), valle::EDirection::Right);
+	}
+	RunFor(game, 1.f / 60.f);
+
+	const auto fireballs = std::ranges::count_if(game.GetEntities(), [](const valle::IEntity* entity) {
+		return entity->GetType() == valle::EEntityType::Fireball;
+	});
+	EXPECT_EQ(fireballs, valle::PhysicsConfig::MaxFireballs);
+}
+
+// --- Stomp chain and level restarts --------------------------------------------------------------------------
+
+TEST(GameTest, StompsBeforeLandingDoubleThePointsUntilThePlayerLands)
+{
+	valle::Game game = MakeFlatGame();
+	RunFor(game, 0.1f);
+	game.PressAction(EInputAction::Jump);
+	RunFor(game, 0.1f);
+	ASSERT_FALSE(game.GetPlayer().IsGrounded());
+
+	game.ReportEnemyStomped(valle::EEntityType::Goomba, 5.f, 12.f);
+	game.ReportEnemyStomped(valle::EEntityType::Goomba, 5.f, 12.f);
+	game.ReportEnemyStomped(valle::EEntityType::Koopa, 5.f, 12.f);
+	EXPECT_EQ(game.GetScore(), 100 + 200 + 400);
+
+	game.ReleaseAction(EInputAction::Jump);
+	RunFor(game, 1.5f);
+	ASSERT_TRUE(game.GetPlayer().IsGrounded());
+	game.ReportEnemyStomped(valle::EEntityType::Goomba, 5.f, 12.f);
+	EXPECT_EQ(game.GetScore(), 100 + 200 + 400 + valle::Points::StompedEnemy);
+}
+
+TEST(GameTest, TheLevelStartsAgainAfterADeathSoTheMusicCanRestart)
+{
+	valle::Game game = MakeFlatGame();
+	testing::NiceMock<MockGameObserver> observer;
+	game.AddObserver(&observer);
+	game.KillPlayer();
+
+	EXPECT_CALL(observer, OnLevelStarted()).Times(1);
+	EXPECT_CALL(observer, OnStatusChanged(testing::_)).Times(0);
+	RunFor(game, valle::PhysicsConfig::DeathPauseDuration + 0.1f);
+
+	game.RemoveObserver(&observer);
+}
+
+TEST(GameTest, ADeathTakesBackOnlyTheScoreAndCoinsOfTheCurrentLevel)
+{
+	// A coin right in front of the player on both levels.
+	valle::Game game(TwoLevels, testlevels::LoaderFor({"..M.C.....|", Ground, Ground}));
+	game.PressAction(EInputAction::MoveRight);
+	RunFor(game, 1.f);
+	game.ReleaseAction(EInputAction::MoveRight);
+	game.CompleteLevel();
+	game.StartNextLevel();
+	const int scoreAtLevelStart = game.GetScore();
+	ASSERT_EQ(game.GetCoins(), 1);
+	ASSERT_GT(scoreAtLevelStart, 0);
+
+	game.PressAction(EInputAction::MoveRight);
+	RunFor(game, 1.f);
+	ASSERT_EQ(game.GetCoins(), 2);
+	game.KillPlayer();
+	RunFor(game, valle::PhysicsConfig::DeathPauseDuration + 0.1f);
+
+	EXPECT_EQ(game.GetScore(), scoreAtLevelStart);
+	EXPECT_EQ(game.GetCoins(), 1);
+	EXPECT_EQ(game.GetLevelIndex(), 1u);
+}
+
+TEST(GameTest, GameOverKeepsTheScoreOfTheFailedLevel)
+{
+	valle::Game game({"1-1.txt"}, testlevels::LoaderFor({"..M.C.....|", Ground, Ground}));
+	game.LoseLife();
+	game.LoseLife();
+	game.PressAction(EInputAction::MoveRight);
+	RunFor(game, 1.f);
+	ASSERT_EQ(game.GetCoins(), 1);
+
+	game.KillPlayer();
+	RunFor(game, valle::PhysicsConfig::DeathPauseDuration + 0.1f);
+
+	ASSERT_EQ(game.GetStatus(), EGameStatus::GameOver);
+	EXPECT_EQ(game.GetCoins(), 1);
+	EXPECT_EQ(game.GetScore(), valle::Points::Coin);
+}

@@ -5,7 +5,9 @@
 #include "Block.h"
 #include "Coin.h"
 #include "Goomba.h"
+#include "Koopa.h"
 #include "Mushroom.h"
+#include "PowerUp.h"
 
 namespace valle
 {
@@ -25,12 +27,16 @@ namespace valle
 
 	EntityFactory::EntityFactory()
 	{
-		// shortcut: Koopa and the Fire Flower are Target tier; their spawns are parsed but skipped.
+		// Fireballs start at a free position, not in a cell, so Game builds them directly.
 		Register(EEntityType::BrickBlock, CreateBlock);
 		Register(EEntityType::QuestionBlock, CreateBlock);
 		Register(EEntityType::Goomba, CreateInCell<Goomba>);
+		Register(EEntityType::Koopa, CreateInCell<Koopa>);
 		Register(EEntityType::Coin, CreateInCell<Coin>);
 		Register(EEntityType::Mushroom, CreateInCell<Mushroom>);
+		Register(EEntityType::FireFlower, [](int id, const EntitySpawn& spawn) {
+			return std::make_unique<PowerUp>(id, EEntityType::FireFlower, spawn.cell);
+		});
 	}
 
 	void EntityFactory::Register(EEntityType type, Creator creator)

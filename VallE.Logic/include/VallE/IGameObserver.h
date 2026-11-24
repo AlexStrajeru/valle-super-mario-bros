@@ -62,5 +62,18 @@ namespace valle
 		virtual void OnStatusChanged(EGameStatus /*newStatus*/)
 		{
 		}
+
+		// The level timer changed (IGame::GetRemainingTime): it went down by a whole second, or a level started
+		// (again) with its full time.
+		virtual void OnTimeChanged(int /*secondsLeft*/)
+		{
+		}
+
+		// A level (re)started: after Restart, StartNextLevel, and when the level starts again after a death.
+		// The status does not change in the last case, so this is the only signal for it. After a death the score
+		// and coins go back to their values at the start of the level: read the counters again.
+		virtual void OnLevelStarted()
+		{
+		}
 	};
 } // namespace valle

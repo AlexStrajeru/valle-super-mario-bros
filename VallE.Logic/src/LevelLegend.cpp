@@ -37,6 +37,8 @@ namespace valle
 			return EntitySymbol{EEntityType::QuestionBlock, EEntityType::Coin};
 		case '*':
 			return EntitySymbol{EEntityType::QuestionBlock, EEntityType::Mushroom};
+		case 'F':
+			return EntitySymbol{EEntityType::QuestionBlock, EEntityType::FireFlower};
 		default:
 			return std::nullopt;
 		}

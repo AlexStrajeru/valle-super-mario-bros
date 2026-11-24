@@ -14,7 +14,7 @@ namespace valle
 	struct LevelInfo
 	{
 		std::string name;
-		// Seconds; kept for the level timer of the Target tier (decision D7), not used by the MVP rules.
+		// Seconds on the level timer (decision D7).
 		int timeLimit = 300;
 		// Theme name for the UI (sky colour, music); the logic never interprets it.
 		std::string background = "overworld";

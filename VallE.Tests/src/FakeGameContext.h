@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "IGameContext.h"
+#include "Points.h"
 #include "TileMap.h"
 
 // Records what an entity reports, so entity behaviour can be tested without a whole Game.
@@ -47,6 +48,13 @@ public:
 		defeatedEnemies.push_back(enemyType);
 	}
 
+	// No chain here: every stomp is worth the base points (the chain is Game's rule).
+	void ReportEnemyStomped(valle::EEntityType enemyType, float x, float y) override
+	{
+		ReportEnemyDefeated(enemyType);
+		ReportPointsAwarded(valle::Points::StompedEnemy, x, y);
+	}
+
 	void ReportPlayerFormChanged(valle::EPlayerForm newForm) override
 	{
 		formChanges.push_back(newForm);
@@ -62,6 +70,18 @@ public:
 		spawns.push_back({type, cell});
 	}
 
+	void SpawnFireball(float x, float y, valle::EDirection direction) override
+	{
+		fireballs.push_back({x, y, direction});
+	}
+
+	struct FireballSpawn
+	{
+		float x;
+		float y;
+		valle::EDirection direction;
+	};
+
 	valle::TileMap tileMap;
 	int jumpCount = 0;
 	std::vector<valle::TileCell> bumpedCells;
@@ -72,4 +92,5 @@ public:
 	std::vector<valle::EPlayerForm> formChanges;
 	bool isPlayerKilled = false;
 	std::vector<std::pair<valle::EEntityType, valle::TileCell>> spawns;
+	std::vector<FireballSpawn> fireballs;
 };

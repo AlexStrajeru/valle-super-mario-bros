@@ -19,6 +19,8 @@ private:
 	void OnBlockHit(const valle::IEntity& block) override;
 	void OnPlayerDied(int livesLeft) override;
 	void OnStatusChanged(valle::EGameStatus newStatus) override;
+	// The music stops when the player dies; it starts again with the level.
+	void OnLevelStarted() override;
 
 	AudioPlayer& m_audio;
 };

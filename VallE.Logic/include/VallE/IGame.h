@@ -43,6 +43,9 @@ namespace valle
 		virtual int GetScore() const = 0;
 		virtual int GetCoins() const = 0;
 		virtual int GetLives() const = 0;
+		// Whole seconds left on the level timer (rounded up). At zero the player dies; each level starts with
+		// the time= value of its file.
+		virtual int GetRemainingTime() const = 0;
 		// False on the last level: after it the UI shows the final screen instead of the next level.
 		virtual bool HasNextLevel() const = 0;
 		// Zero-based position of the current level in the list given to Produce.

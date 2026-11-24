@@ -64,5 +64,27 @@ namespace valle
 		static constexpr float CoinHeight = 0.75f;
 		// A stomped enemy stays flat on the ground this long before it disappears.
 		static constexpr float StompedEnemyDuration = 0.5f;
+		// An enemy knocked out by a shell, a fireball or a bumped block hops up, then falls out of the level.
+		static constexpr float KnockOutHopSpeed = 8.f;
+
+		// A walking Koopa is taller than a Goomba; in its shell it has the Goomba size.
+		static constexpr float KoopaHeight = 1.375f;
+		static constexpr float ShellSlideSpeed = 10.f;
+		// A shell left alone this long gets back up and walks again.
+		static constexpr float ShellWakeUpDuration = 5.f;
+		// Right after a kick the shell still overlaps the player; it cannot hurt the player during this time.
+		static constexpr float KickGraceDuration = 0.2f;
+
+		// An item released by a question block rises out of it at this speed before it starts moving.
+		static constexpr float ItemEmergeSpeed = 2.f;
+
+		// Fireballs fly forward, bounce along the ground and burst against a wall.
+		static constexpr float FireballSize = 0.375f;
+		static constexpr float FireballSpeed = 12.f;
+		static constexpr float FireballGravity = 60.f;
+		static constexpr float FireballBounceSpeed = 7.f;
+		// A fireball that hits nothing disappears after this long.
+		static constexpr float FireballLifetime = 2.f;
+		static constexpr int MaxFireballs = 2;
 	};
 } // namespace valle

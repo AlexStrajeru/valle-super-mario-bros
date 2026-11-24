@@ -60,7 +60,8 @@ State after `feature/phase-1-2-foundations` (24 Nov 2026):
 | Level | `VallE.UI/assets/levels/1-1.txt` (160 columns: blocks, pipes, pits, stairs, flagpole). |
 | Phase 3 gameplay | `Goomba`, `Coin`, `Mushroom`, block contents (`Block::OnBumped`: coin, mushroom, brick breaking when Big), Big form, stomp vs side hit, damage and 2 s invincibility, death pause in Logic, scoring (`Points`), entity spawn and removal events. UI: `HudObserver` (score, coins, lives), placeholder shapes for the new entities, invincibility blink. |
 | Phase 3 menus and saved data | API `IPreferences`, `IProfileManager` / `IProfile`, `ILevelCatalog`, `IGame::GetLevelIndex`; Logic `KeyValueFile` (versioned, atomic save), `Preferences`, `ProfileManager`, `Profile`, `LevelCatalog`. UI: main menu (Start Game, Select Level, Profiles, Options, About, Quit), `MenuPageScene` base for `SettingsScene` (volumes, fullscreen, FPS counter), `ControlsScene` (rebinding), `ProfilesScene`, `LevelSelectScene`, `AboutScene`; synthesized audio (`SoundSynthesizer`, `AudioPlayer`, `AudioObserver`); FPS counter. Data in `%APPDATA%\VallE\preferences.txt` and `profiles.txt`. |
-| Tests | 152 tests: the above plus entity rules (`EntityTests`), game-level scenarios (stomp, death pause, coin, mushroom, brick) and saved data (`SaveDataTests`: key-value file, preferences, profiles, level catalog). |
+| Phase 3 Target tier | `Enemy` base (shared by `Goomba` and `Koopa`: knock-out, turning away from each other), `Koopa` (shell, kick, sliding shell knocks out enemies, wakes up), `PowerUp` base (rising out of the block; the Fire Flower is a plain `PowerUp`), `Mushroom`, `Fireball` (Fire form, at most two at once), level timer (`IGame::GetRemainingTime`, `IGameObserver::OnTimeChanged`, death at zero, time bonus), entity-entity collisions, a bumped block knocks out the enemy on it, the player hitbox grows only when there is room and is small while crouching, stomps before landing double their points (`IGameContext::ReportEnemyStomped`), `IGameObserver::OnLevelStarted` (the music starts again after a death). UI: `EffectsObserver` (floating score numbers, brick debris, fireball sparks), time on the HUD, placeholder shapes for Koopa, Fire Flower, fireballs and the Fire form. A Koopa and a Fire Flower block (`F`) in 1-1. |
+| Tests | 178 tests: the above plus entity rules (`EntityTests`), game-level scenarios (stomp, death pause, coin, mushroom, brick) and saved data (`SaveDataTests`: key-value file, preferences, profiles, level catalog). |
 | Class diagram | v1 in `diagrams/`; **v2 not drawn yet**: the classes above must be added in Visual Paradigm (section 10). |
 | Use Case diagram | **Missing.** Specified in [section 3](#3-use-cases); to be drawn in Visual Paradigm. |
 | Team | Roles R1–R4 not assigned yet ([section 11](#11-team-structure)); decisions D1–D8 applied as recommended, to be confirmed ([section 15](#15-open-decisions)). |
@@ -488,6 +489,7 @@ One character per tile or entity; the legend is defined in one place in Logic (`
 | `P` | pipe | `C` | coin |
 | `\|` | flagpole, the goal (at least one) | `B` | brick block |
 | `?` | question block with a coin | `*` | question block with a mushroom |
+| `F` | question block with a Fire Flower | | |
 
 A cell that holds an entity has an empty tile. `name` is required; `time` (default 300) and `background` (default `overworld`) are optional. Errors name the line and the column. Levels are 15 rows tall and any width of at least 35 columns. The same format will be written by the level editor, with a round-trip test (parse → serialize → parse gives the same level).
 
@@ -506,6 +508,8 @@ Profiles and preferences are stored under `%APPDATA%\VallE\`, never in the repos
 The current diagram is a good base. These are the additions and changes implied by sections 3 to 9, to be reviewed and applied to the `.vpp` in Phase 1. Everything in the API stays an interface or an enum.
 
 **24 Nov, Phase 3 menus:** new API `IPreferences`, `IProfileManager`, `IProfile`, `ILevelCatalog`, `IGame::GetLevelIndex`; Logic `KeyValueFile`, `Preferences`, `ProfileManager`, `Profile`, `LevelCatalog`; UI `MenuPageScene`, `ControlsScene`, `ProfilesScene`, `LevelSelectScene`, `AboutScene`, `ScopedGameObserver`, `AudioPlayer`, `AudioObserver`, `SoundSynthesizer`. All still to be drawn in the `.vpp`.
+
+**24 Nov, Phase 3 Target tier:** new API `IGame::GetRemainingTime`, `IGameObserver::OnTimeChanged`, `IGameObserver::OnLevelStarted`; Logic `Enemy` (base of `Goomba`, `Koopa`), `Koopa`, `PowerUp` (base of `Mushroom`, also the Fire Flower), `Fireball`; `IGameContext::SpawnFireball`, `IGameContext::ReportEnemyStomped`, `CollisionSystem::IsAreaFree`; UI `EffectsObserver`. All still to be drawn in the `.vpp`.
 
 **24 Nov, Phase 3:** new Logic classes `Goomba`, `Coin`, `Mushroom`, `Points`; `IGameContext` gained the scoring, coin, enemy, form, death and spawn reports; `Entity` gained removal marking and the shared `Walk`; UI gained `HudObserver`. All still to be drawn in the `.vpp`.
 
@@ -632,6 +636,8 @@ Goal: the MVP is feature-complete.
 
 Exit criteria: a full run of level 1 from the main menu to level complete or game over, with HUD, sound and animations; all tests pass.
 
+**Status (24 Nov, later):** Koopa, Fire Flower and fireballs, the level timer, `EffectsObserver` and the three `shortcut:` simplifications below are done (see section 2). Still open from R4: sprite animations.
+
 **Status (24 Nov):** R1 and R2 done except Koopa and Fire Flower (Target tier). R3 done: settings applied at once and saved, key rebinding, profiles, level select with unlocking, about page. R4: `HudObserver` and `AudioObserver` done; the sounds and the music are synthesized in code until the asset pack (D1) arrives. Still open: `EffectsObserver` and sprite animations (asset pack and atlas format, D4). The fullscreen key stays F11 (not rebindable) so a rebinding can never lock the player out of it. `OnPlayerDied` is now sent at the moment of death; the level restarts after the death pause. Known simplifications, marked `shortcut:` in the code: an item appears on top of its block at once instead of rising out of it; growing under a low ceiling can leave the head inside a block; enemies do not collide with each other and are not knocked out by a block bumped under them.
 
 ### Phase 4 – Stabilisation (30 Nov – 4 Dec)
@@ -713,7 +719,7 @@ To settle in Phase 1. The recommendation is what the rest of this plan assumes. 
 | D4 | Atlas metadata format | JSON with a library from vcpkg (UI only); custom text | JSON, because sprite tools export it. | Phase 3, with the first atlas. |
 | D5 | Aspect ratio policy | fixed height with flexible width; fixed 16:9 with bars | Fixed height with flexible width ([section 5.2](#52-world-view-policy-fixed-height-flexible-width)). | Applied (`ViewportLayout`). |
 | D6 | Fullscreen hotkey | F5 (current branch); F11; Alt+Enter | F11, the usual convention, and rebindable. | F11 applied (`DisplayManager::FullscreenKey`); kept fixed, the game actions are rebindable. |
-| D7 | Level timer | keep; drop | Keep in the Target tier, not in the MVP. | `time=` is parsed and stored; no timer rule yet. |
+| D7 | Level timer | keep; drop | Keep in the Target tier, not in the MVP. | Applied: the player dies at zero; the seconds left become points (`Points::TimeBonusPerSecond`). |
 | D8 | MVP cut | as in [section 1](#1-goals-and-scope) | Confirm or adjust as a team. | To confirm. |
 
 ---

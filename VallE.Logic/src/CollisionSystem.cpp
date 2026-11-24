@@ -47,7 +47,7 @@ namespace valle
 			return isBlocked;
 		}
 
-		bool IsAreaFree(const TileMap& tileMap, float left, float top, float right, float bottom)
+		bool IsRectangleFree(const TileMap& tileMap, float left, float top, float right, float bottom)
 		{
 			for (int row = GetFirstCell(top); row <= GetLastCell(bottom); ++row)
 			{
@@ -69,6 +69,11 @@ namespace valle
 		MoveHorizontally(body, body.velocityX * duration, tileMap, result);
 		MoveVertically(body, body.velocityY * duration, tileMap, result);
 		return result;
+	}
+
+	bool CollisionSystem::IsAreaFree(const PhysicsBody& body, const TileMap& tileMap)
+	{
+		return IsRectangleFree(tileMap, body.x, body.y, body.GetRight(), body.GetBottom());
 	}
 
 	void CollisionSystem::MoveHorizontally(PhysicsBody& body, float distance, const TileMap& tileMap,
@@ -189,7 +194,7 @@ namespace valle
 
 		const float newX = body.x + shift;
 		if (newX < 0.f || newX + body.width > static_cast<float>(tileMap.GetWidth()) ||
-		    !IsAreaFree(tileMap, newX, body.y, newX + body.width, body.GetBottom()))
+		    !IsRectangleFree(tileMap, newX, body.y, newX + body.width, body.GetBottom()))
 		{
 			return false;
 		}

@@ -70,6 +70,7 @@
     <ClCompile Include="src\Display\ViewportLayout.cpp" />
     <ClCompile Include="src\Input\InputMapper.cpp" />
     <ClCompile Include="src\Rendering\Camera.cpp" />
+    <ClCompile Include="src\Rendering\EffectsObserver.cpp" />
     <ClCompile Include="src\Rendering\EntityRenderer.cpp" />
     <ClCompile Include="src\Rendering\HudObserver.cpp" />
     <ClCompile Include="src\Scenes\AboutScene.cpp" />
@@ -104,6 +105,7 @@
     <ClInclude Include="src\Input\InputMapper.h" />
     <ClInclude Include="src\Observers\ScopedGameObserver.h" />
     <ClInclude Include="src\Rendering\Camera.h" />
+    <ClInclude Include="src\Rendering\EffectsObserver.h" />
     <ClInclude Include="src\Rendering\EntityRenderer.h" />
     <ClInclude Include="src\Rendering\HudObserver.h" />
     <ClInclude Include="src\Scenes\AboutScene.h" />

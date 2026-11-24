@@ -44,6 +44,11 @@ void AudioObserver::OnPlayerDied(int /*livesLeft*/)
 	m_audio.Play(ESound::Death);
 }
 
+void AudioObserver::OnLevelStarted()
+{
+	m_audio.PlayMusic();
+}
+
 void AudioObserver::OnStatusChanged(valle::EGameStatus newStatus)
 {
 	switch (newStatus)
