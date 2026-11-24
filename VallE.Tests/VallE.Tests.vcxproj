@@ -51,14 +51,20 @@
 
   <ItemGroup>
     <ClCompile Include="src\ApiInheritanceTests.cpp" />
+    <ClCompile Include="src\CollisionTests.cpp" />
     <ClCompile Include="src\GameTests.cpp" />
+    <ClCompile Include="src\LevelParserTests.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\ObserverTests.cpp" />
+    <ClCompile Include="src\PlayerTests.cpp" />
     <ClCompile Include="src\SmokeTests.cpp" />
+    <ClCompile Include="src\TileMapTests.cpp" />
   </ItemGroup>
 
   <ItemGroup>
+    <ClInclude Include="src\FakeGameContext.h" />
     <ClInclude Include="src\MockGameObserver.h" />
+    <ClInclude Include="src\TestLevels.h" />
   </ItemGroup>
 
   <ItemGroup>
