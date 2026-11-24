@@ -68,6 +68,7 @@ void GameScene::Update(float deltaSeconds)
 	game->Update(deltaSeconds);
 	effects.Update(deltaSeconds);
 	const valle::IEntity& player = game->GetPlayer().AsEntity();
+	playerAnimation.Update(game->GetPlayer().GetAction(), game->GetPlayer().GetForm(), player.GetX(), deltaSeconds);
 	const valle::ILevel& level = game->GetLevel();
 	camera.Follow(player.GetX() + player.GetWidth() / 2.f, static_cast<float>(level.GetWidth()),
 	              static_cast<float>(level.GetHeight()), context.display.GetLayout());
@@ -84,6 +85,11 @@ void GameScene::Draw(sf::RenderTarget& target)
 void GameScene::OnCovered()
 {
 	ReleaseAllInput();
+}
+
+void GameScene::OnLevelStarted()
+{
+	playerAnimation.Reset();
 }
 
 void GameScene::OnStatusChanged(valle::EGameStatus newStatus)
@@ -214,7 +220,7 @@ void GameScene::DrawWorld(sf::RenderTarget& target)
 		}
 		else if (!isPlayerBlinkedOut)
 		{
-			entityRenderer.DrawPlayer(target, game->GetPlayer());
+			entityRenderer.DrawPlayer(target, game->GetPlayer(), playerAnimation.GetPose());
 		}
 	}
 	effects.Draw(target);

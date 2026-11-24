@@ -1,11 +1,9 @@
 #include "Rendering/EntityRenderer.h"
 
+#include "Sprites/PlayerFrames.h"
+
 namespace
 {
-	const sf::Color PlayerColor(216, 40, 0);
-	const sf::Color FirePlayerColor(248, 248, 248);
-	const sf::Color PlayerVisorColor(252, 188, 176);
-	const sf::Color FirePlayerVisorColor(216, 40, 0);
 	const sf::Color QuestionBlockColor(248, 184, 0);
 	const sf::Color UsedBlockColor(136, 76, 36);
 	const sf::Color BlockDetailColor(120, 60, 0);
@@ -29,19 +27,6 @@ namespace
 		box.setPosition(position);
 		box.setFillColor(color);
 		return box;
-	}
-
-	void DrawPlayerShape(sf::RenderTarget& target, const valle::IEntity& player, bool isFireForm)
-	{
-		const sf::Vector2f position(player.GetX(), player.GetY());
-		const sf::Vector2f size(player.GetWidth(), player.GetHeight());
-		target.draw(MakeBox(position, size, isFireForm ? FirePlayerColor : PlayerColor));
-		// A visor on the side the player faces, so direction changes are visible.
-		const sf::Vector2f visorSize(size.x * 0.45f, size.y * 0.25f);
-		const float visorX =
-		    player.GetFacing() == valle::EDirection::Right ? position.x + size.x - visorSize.x : position.x;
-		target.draw(MakeBox({visorX, position.y + size.y * 0.2f}, visorSize,
-		                    isFireForm ? FirePlayerVisorColor : PlayerVisorColor));
 	}
 
 	void DrawQuestionBlock(sf::RenderTarget& target, const valle::IEntity& block, sf::Vector2f position,
@@ -133,7 +118,7 @@ void EntityRenderer::Draw(sf::RenderTarget& target, const valle::IEntity& entity
 	switch (entity.GetType())
 	{
 	case valle::EEntityType::Player:
-		DrawPlayerShape(target, entity, false);
+		// Drawn by DrawPlayer: the sprite needs the form and the pose, which IEntity does not tell.
 		break;
 	case valle::EEntityType::BrickBlock:
 		DrawTileArt(target, tileAtlas, ETileArt::Brick, position);
@@ -165,7 +150,18 @@ void EntityRenderer::Draw(sf::RenderTarget& target, const valle::IEntity& entity
 	}
 }
 
-void EntityRenderer::DrawPlayer(sf::RenderTarget& target, const valle::IPlayer& player) const
+void EntityRenderer::DrawPlayer(sf::RenderTarget& target, const valle::IPlayer& player, const PlayerPose& pose) const
 {
-	DrawPlayerShape(target, player.AsEntity(), player.GetForm() == valle::EPlayerForm::Fire);
+	const valle::IEntity& entity = player.AsEntity();
+	// shortcut: always the first character (RED); the character select chooses it later.
+	const sf::IntRect frameRect = m_spriteAtlas.GetPlayerRect(0, pose.form, pose.frame);
+	sf::Sprite sprite(m_spriteAtlas.GetTexture(), frameRect);
+	// Feet on the bottom-centre of the hitbox, which is narrower and a little shorter than the frame.
+	sprite.setOrigin({static_cast<float>(frameRect.size.x) / 2.f, static_cast<float>(frameRect.size.y)});
+	sprite.setPosition({entity.GetX() + entity.GetWidth() / 2.f, entity.GetY() + entity.GetHeight()});
+	// One tile is PixelsPerTile art pixels; a negative X scale mirrors the right-facing frame.
+	const float scale = 1.f / static_cast<float>(PlayerFrames::PixelsPerTile);
+	const float facing = entity.GetFacing() == valle::EDirection::Left ? -1.f : 1.f;
+	sprite.setScale({facing * scale, scale});
+	target.draw(sprite);
 }
