@@ -5,10 +5,7 @@
 #include <string>
 #include <vector>
 
-#include "Scenes/IScene.h"
-#include "Scenes/SceneContext.h"
-#include "Widgets/Label.h"
-#include "Widgets/MenuList.h"
+#include "Scenes/MenuPageScene.h"
 
 struct SettingOption
 {
@@ -17,24 +14,22 @@ struct SettingOption
 	std::size_t selectedChoice;
 };
 
-// Settings page, pushed over the main menu and popped by Back or Escape.
-// Fullscreen is applied at once; volume and the FPS counter are only displayed until audio and persistence
-// arrive (Phase 3).
-class SettingsScene : public IScene
+// Settings page (UC-04 to UC-06), pushed over the main menu. Every change applies at once and is saved in the
+// preferences; Controls opens the key bindings page (UC-07).
+class SettingsScene : public MenuPageScene
 {
 public:
 	explicit SettingsScene(SceneContext& sceneContext);
 
-	void HandleEvent(const sf::Event& event) override;
 	void Update(float deltaSeconds) override;
-	void Draw(sf::RenderTarget& target) override;
 
 private:
+	void OnRowActivated(std::size_t index) override;
+	bool HandlePageEvent(const sf::Event& event) override;
+
 	void CycleSetting(std::size_t index, bool forward);
 	void ApplySetting(std::size_t index);
+	void ShowChoice(std::size_t index);
 
-	SceneContext& context;
 	std::vector<SettingOption> settings;
-	MenuList menuList;
-	Label hint;
 };

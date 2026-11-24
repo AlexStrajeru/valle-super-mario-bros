@@ -13,7 +13,8 @@
 class AssetManager
 {
 public:
-	static constexpr const char* FirstLevelPath = "levels/1-1.txt";
+	// Every level file in it is played, in file name order (ILevelCatalog).
+	static constexpr const char* LevelsDirectory = "levels";
 
 	// Uses assets/ next to the executable, or assets/ in the working directory when there is none.
 	AssetManager();

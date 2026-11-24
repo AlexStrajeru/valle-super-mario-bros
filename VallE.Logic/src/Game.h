@@ -46,6 +46,7 @@ namespace valle
 		int GetCoins() const override;
 		int GetLives() const override;
 		bool HasNextLevel() const override;
+		std::size_t GetLevelIndex() const override;
 		const IPlayer& GetPlayer() const override;
 		// Blocks and other entities first, the player last (so it is drawn in front).
 		std::vector<const IEntity*> GetEntities() const override;
@@ -56,10 +57,12 @@ namespace valle
 
 		// Rule hooks, not part of the public API; public so the tests can drive the rules directly.
 		void CompleteLevel();
-		// Ends the game when the last life is lost; otherwise the current level starts again.
+		// Takes a life (OnPlayerDied) and starts the death pause (PhysicsConfig::DeathPauseDuration); when it ends,
+		// the game is over or the level starts again. Only while running, and once per life.
+		void KillPlayer();
+		// The same without the pause: ends the game when the last life is lost; otherwise the current level starts
+		// again with a small player.
 		void LoseLife();
-		// Zero-based position in the level list.
-		std::size_t GetLevelIndex() const;
 		// Number of fixed steps simulated since the game was created.
 		std::uint64_t GetStepCount() const;
 
@@ -69,14 +72,31 @@ namespace valle
 		void ReportPlayerJumped() override;
 		void ReportCeilingBump(TileCell cell) override;
 		void ReportGoalReached() override;
+		void ReportPointsAwarded(int points, float x, float y) override;
+		void ReportCoinCollected(float x, float y) override;
+		void ReportEnemyDefeated(EEntityType enemyType) override;
+		void ReportPlayerFormChanged(EPlayerForm newForm) override;
+		void ReportPlayerKilled() override;
+		void SpawnEntity(EEntityType type, TileCell cell) override;
 
 		void Step();
+		// One life less, the power-up lost, observers told.
+		void TakeLife();
+		// After the death pause: game over or the level again.
+		void FinishDeath();
 		void UpdateActivation();
-		bool HasFallenIntoPit() const;
+		// Player against every active entity (section 7.3); previousPlayerBottom decides stomps.
+		void ResolveEntityCollisions(float previousPlayerBottom);
+		// Removes the entities marked for removal or fallen out of the level, then adds the ones spawned
+		// during the step.
+		void FinishStep();
+		bool HasFallenIntoPit(const PhysicsBody& body) const;
 		void LoadLevel(std::size_t levelIndex);
 		void SpawnEntities();
+		// nullptr when the factory cannot build the type yet; uses up an id otherwise.
+		std::unique_ptr<Entity> CreateEntity(const EntitySpawn& spawn);
 		void SetStatus(EGameStatus newStatus);
-		const Entity* FindEntity(int id) const;
+		Entity* FindEntity(int id) const;
 
 		ObserverList m_observerList;
 		std::vector<std::string> m_levelPaths;
@@ -87,7 +107,10 @@ namespace valle
 		std::unique_ptr<Level> m_level;
 		std::unique_ptr<Player> m_player;
 		std::vector<std::unique_ptr<Entity>> m_entities;
+		// Spawned during the current step; they join m_entities when the step ends.
+		std::vector<std::unique_ptr<Entity>> m_spawnedEntities;
 		int m_nextEntityId = 1;
+		float m_deathTimer = 0.f;
 
 		float m_unsimulatedTime = 0.f;
 		std::uint64_t m_stepCount = 0;

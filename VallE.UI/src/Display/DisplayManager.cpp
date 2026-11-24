@@ -18,8 +18,8 @@ namespace
 	}
 } // namespace
 
-DisplayManager::DisplayManager(std::string windowTitle)
-    : m_title(std::move(windowTitle)), m_windowedMode(MakeWindowedVideoMode()),
+DisplayManager::DisplayManager(std::string windowTitle, bool isFullscreen)
+    : m_title(std::move(windowTitle)), m_windowedMode(MakeWindowedVideoMode()), m_isFullscreen(isFullscreen),
       m_layout(m_windowedMode.size.x, m_windowedMode.size.y)
 {
 	OpenWindow();

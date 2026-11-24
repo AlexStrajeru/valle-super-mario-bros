@@ -32,8 +32,44 @@ public:
 		isGoalReached = true;
 	}
 
+	void ReportPointsAwarded(int points, float /*x*/, float /*y*/) override
+	{
+		score += points;
+	}
+
+	void ReportCoinCollected(float /*x*/, float /*y*/) override
+	{
+		++coins;
+	}
+
+	void ReportEnemyDefeated(valle::EEntityType enemyType) override
+	{
+		defeatedEnemies.push_back(enemyType);
+	}
+
+	void ReportPlayerFormChanged(valle::EPlayerForm newForm) override
+	{
+		formChanges.push_back(newForm);
+	}
+
+	void ReportPlayerKilled() override
+	{
+		isPlayerKilled = true;
+	}
+
+	void SpawnEntity(valle::EEntityType type, valle::TileCell cell) override
+	{
+		spawns.push_back({type, cell});
+	}
+
 	valle::TileMap tileMap;
 	int jumpCount = 0;
 	std::vector<valle::TileCell> bumpedCells;
 	bool isGoalReached = false;
+	int score = 0;
+	int coins = 0;
+	std::vector<valle::EEntityType> defeatedEnemies;
+	std::vector<valle::EPlayerForm> formChanges;
+	bool isPlayerKilled = false;
+	std::vector<std::pair<valle::EEntityType, valle::TileCell>> spawns;
 };

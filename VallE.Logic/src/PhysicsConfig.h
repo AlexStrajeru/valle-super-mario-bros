@@ -45,5 +45,24 @@ namespace valle
 		static constexpr float PlayerWidth = 0.75f;
 		static constexpr float SmallPlayerHeight = 0.875f;
 		static constexpr float BigPlayerHeight = 1.75f;
+
+		// Stomping an enemy bounces the player up; holding jump bounces higher (section 6.2).
+		static constexpr float StompBounceSpeed = 12.f;
+		static constexpr float StompBounceSpeedJumpHeld = 16.f;
+		// After taking damage, enemy contact is ignored this long (section 7.2).
+		static constexpr float InvincibilityDuration = 2.f;
+		// The world stands still this long after the player dies, before the level restarts or the game ends.
+		static constexpr float DeathPauseDuration = 2.f;
+
+		// Walking enemies and items keep a constant speed and turn around at walls.
+		static constexpr float EnemyWalkSpeed = 2.f;
+		static constexpr float ItemWalkSpeed = 3.f;
+		// Enemies are slightly smaller than their tile so contact feels fair.
+		static constexpr float EnemySize = 0.875f;
+		static constexpr float ItemSize = 0.875f;
+		static constexpr float CoinWidth = 0.5f;
+		static constexpr float CoinHeight = 0.75f;
+		// A stomped enemy stays flat on the ground this long before it disappears.
+		static constexpr float StompedEnemyDuration = 0.5f;
 	};
 } // namespace valle

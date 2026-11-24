@@ -21,6 +21,8 @@ public:
 	std::size_t GetSelectedIndex() const;
 	// Text drawn right-aligned in the row, e.g. the current value of a setting.
 	void SetValue(std::size_t index, const std::string& value);
+	// Replaces every row (and clears the values); the selection stays on the same index when it still exists.
+	void SetRows(std::vector<std::string> rowLabels);
 
 private:
 	sf::FloatRect GetRowBounds(std::size_t index) const;

@@ -25,9 +25,16 @@ namespace valle
 		bool IsInvincible() const override;
 
 		void Update(float duration, IGameContext& context) override;
+		// Bottom contact with an enemy is a stomp (bounce); any other contact hurts. A mushroom makes it Big.
+		void OnCollision(Entity& other, ECollisionSide side, IGameContext& context) override;
 
 		// Pressing Jump starts the jump buffer; the jump itself happens in the next step that allows it.
 		void SetActionHeld(EInputAction action, bool isHeld);
+		// A big player shrinks and becomes invincible for a while; a small one is killed.
+		// Ignored while invincible or dead.
+		void TakeDamage(IGameContext& context);
+		// Stops all movement; the action becomes Dead.
+		void Die();
 
 	private:
 		struct HeldActions
@@ -46,11 +53,14 @@ namespace valle
 		void TryStartJump(IGameContext& context);
 		float GetGravity() const;
 		void UpdateFacingAndAction();
+		// Changes the hitbox height with the bottom edge fixed (section 6.1) and reports the new form.
+		void SetForm(EPlayerForm form, IGameContext& context);
 
 		EPlayerForm m_form;
 		EPlayerAction m_action = EPlayerAction::Idle;
 		HeldActions m_held;
 		float m_coyoteTimer = 0.f;
 		float m_jumpBufferTimer = 0.f;
+		float m_invincibilityTimer = 0.f;
 	};
 } // namespace valle

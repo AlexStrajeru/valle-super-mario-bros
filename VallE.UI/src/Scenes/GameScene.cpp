@@ -2,8 +2,10 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
-#include "Assets/AssetManager.h"
 #include "Display/DisplayManager.h"
 #include "Scenes/MainMenuScene.h"
 #include "Scenes/PauseScene.h"
@@ -13,12 +15,25 @@
 namespace
 {
 	const sf::Color MessageBandColor(0, 0, 0, 150);
+	// An invincible player is hidden this many times per second.
+	constexpr float InvincibilityBlinkRate = 10.f;
+
+	std::vector<std::string> CollectLevelPaths(const valle::ILevelCatalog& levels, std::size_t firstLevelIndex)
+	{
+		std::vector<std::string> paths;
+		for (std::size_t index = firstLevelIndex; index < levels.GetLevelCount(); ++index)
+		{
+			paths.push_back(levels.GetLevelPath(index));
+		}
+		return paths;
+	}
 } // namespace
 
-GameScene::GameScene(SceneContext& sceneContext)
-    : context(sceneContext),
-      game(valle::IGame::Produce({sceneContext.assets.Resolve(AssetManager::FirstLevelPath).string()})),
-      statusLabel(sceneContext.font, "", 40, EAnchor::Center)
+GameScene::GameScene(SceneContext& sceneContext, std::size_t firstLevel)
+    : context(sceneContext), firstLevelIndex(firstLevel),
+      game(valle::IGame::Produce(CollectLevelPaths(sceneContext.levels, firstLevel))),
+      statusLabel(sceneContext.font, "", 40, EAnchor::Center), hud(sceneContext.font, *game),
+      audio(sceneContext.audio, *game)
 {
 	game->AddObserver(this);
 }
@@ -49,6 +64,7 @@ void GameScene::HandleEvent(const sf::Event& event)
 
 void GameScene::Update(float deltaSeconds)
 {
+	elapsedSeconds += deltaSeconds;
 	game->Update(deltaSeconds);
 	const valle::IEntity& player = game->GetPlayer().AsEntity();
 	const valle::ILevel& level = game->GetLevel();
@@ -60,6 +76,7 @@ void GameScene::Draw(sf::RenderTarget& target)
 {
 	DrawWorld(target);
 	target.setView(context.display.MakeUiView());
+	hud.Draw(target);
 	DrawStatusMessage(target);
 }
 
@@ -82,7 +99,27 @@ void GameScene::OnStatusChanged(valle::EGameStatus newStatus)
 	case valle::EGameStatus::LevelCompleted:
 	case valle::EGameStatus::GameOver:
 		ReleaseAllInput();
+		RecordProgress(newStatus == valle::EGameStatus::LevelCompleted);
 		break;
+	}
+}
+
+void GameScene::RecordProgress(bool isLevelCompleted)
+{
+	if (isLevelCompleted)
+	{
+		context.profiles.RecordLevelCompleted(static_cast<int>(firstLevelIndex + game->GetLevelIndex()));
+	}
+	context.profiles.RecordScore(game->GetScore());
+	try
+	{
+		context.profiles.Save();
+		hasSaveFailed = false;
+	}
+	catch (const std::runtime_error&)
+	{
+		// Shown with the end-of-level message; the progress stays in memory and is saved with the next change.
+		hasSaveFailed = true;
 	}
 }
 
@@ -166,26 +203,34 @@ void GameScene::DrawWorld(sf::RenderTarget& target)
 	target.draw(sky);
 
 	target.draw(*tileMap);
+	const bool isPlayerBlinkedOut =
+	    game->GetPlayer().IsInvincible() && static_cast<int>(elapsedSeconds * InvincibilityBlinkRate * 2.f) % 2 == 1;
 	for (const valle::IEntity* entity : game->GetEntities())
 	{
+		if (isPlayerBlinkedOut && entity->GetType() == valle::EEntityType::Player)
+		{
+			continue;
+		}
 		entityRenderer.Draw(target, *entity, *tileAtlas);
 	}
 }
 
 void GameScene::DrawStatusMessage(sf::RenderTarget& target)
 {
+	std::string message;
 	switch (game->GetStatus())
 	{
 	case valle::EGameStatus::LevelCompleted:
-		statusLabel.SetText(game->HasNextLevel() ? "Level complete!  Enter: next level   Esc: main menu"
-		                                         : "Level complete!  Enter: main menu");
+		message = game->HasNextLevel() ? "Level complete!  Enter: next level   Esc: main menu"
+		                               : "Level complete!  Enter: main menu";
 		break;
 	case valle::EGameStatus::GameOver:
-		statusLabel.SetText("Game over.  Enter: try again   Esc: main menu");
+		message = "Game over.  Enter: try again   Esc: main menu";
 		break;
 	default:
 		return;
 	}
+	statusLabel.SetText(hasSaveFailed ? message + "   (progress not saved)" : message);
 
 	const sf::Vector2f canvasSize = target.getView().getSize();
 	sf::RectangleShape band({canvasSize.x, 140.f});

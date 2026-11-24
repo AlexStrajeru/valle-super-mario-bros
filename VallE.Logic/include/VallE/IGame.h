@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
@@ -30,7 +31,8 @@ namespace valle
 		virtual void PressAction(EInputAction action) = 0;
 		virtual void ReleaseAction(EInputAction action) = 0;
 		// Starts a new run from the first level (used after a game over): score, coins and lives go back to their
-		// starting values and the player becomes Small. Observers get OnStatusChanged(Running); read the counters again.
+		// starting values and the player becomes Small. Observers get OnStatusChanged(Running); read the counters
+		// again.
 		virtual void Restart() = 0;
 		// Moves on after LevelCompleted (for example from 1-1 to 1-2). Score, coins, lives and the player form carry
 		// over; the level itself (player position, enemies, blocks) starts fresh.
@@ -43,6 +45,8 @@ namespace valle
 		virtual int GetLives() const = 0;
 		// False on the last level: after it the UI shows the final screen instead of the next level.
 		virtual bool HasNextLevel() const = 0;
+		// Zero-based position of the current level in the list given to Produce.
+		virtual std::size_t GetLevelIndex() const = 0;
 		virtual const IPlayer& GetPlayer() const = 0;
 		// Pointers owned by the game, valid until the next call to Update or Restart.
 		virtual std::vector<const IEntity*> GetEntities() const = 0;

@@ -8,6 +8,7 @@
 #include "Widgets/Label.h"
 #include "Widgets/MenuList.h"
 
+// The first screen (UC-02, UC-08): start the game, or open level select, profiles, settings or about.
 class MainMenuScene : public IScene
 {
 public:
@@ -24,4 +25,5 @@ private:
 	MenuList menuList;
 	TileLogo logo;
 	Label hint;
+	Label profileLabel;
 };
