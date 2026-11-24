@@ -1,12 +1,14 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <stdexcept>
 
 #include "Game.h"
 #include "LevelParser.h"
 #include "MockGameObserver.h"
 #include "PhysicsConfig.h"
+#include "Points.h"
 #include "TestLevels.h"
 #include "VallE/IGame.h"
 
@@ -76,13 +78,14 @@ TEST(GameTest, EntitiesListTheBlocksAndThePlayerLast)
 
 	const std::vector<const valle::IEntity*> entities = game.GetEntities();
 
-	// The Goomba spawn is parsed but not created until enemies exist (Phase 3).
-	ASSERT_EQ(entities.size(), 3u);
+	ASSERT_EQ(entities.size(), 4u);
 	EXPECT_EQ(entities[0]->GetType(), valle::EEntityType::BrickBlock);
 	EXPECT_EQ(entities[1]->GetType(), valle::EEntityType::QuestionBlock);
-	EXPECT_EQ(entities[2]->GetType(), valle::EEntityType::Player);
+	EXPECT_EQ(entities[2]->GetType(), valle::EEntityType::Goomba);
+	EXPECT_EQ(entities[3]->GetType(), valle::EEntityType::Player);
 	EXPECT_NE(entities[0]->GetId(), entities[1]->GetId());
 	EXPECT_NE(entities[1]->GetId(), entities[2]->GetId());
+	EXPECT_NE(entities[2]->GetId(), entities[3]->GetId());
 }
 
 TEST(GameTest, UpdateRunsWholeFixedStepsAndKeepsTheRemainder)
@@ -254,7 +257,7 @@ TEST(GameTest, FallingIntoAPitCostsALifeAndRestartsTheLevel)
 	game.AddObserver(&observer);
 
 	EXPECT_CALL(observer, OnPlayerDied(valle::Game::StartingLives - 1)).Times(1);
-	RunFor(game, 0.6f);
+	RunFor(game, 0.6f + valle::PhysicsConfig::DeathPauseDuration);
 
 	EXPECT_EQ(game.GetLives(), valle::Game::StartingLives - 1);
 	EXPECT_EQ(game.GetStatus(), EGameStatus::Running);
@@ -352,4 +355,171 @@ TEST(GameTest, StartNextLevelNotifiesRunning)
 	game.StartNextLevel();
 
 	game.RemoveObserver(&observer);
+}
+
+namespace
+{
+	const std::string Ground(40, '#');
+
+	// The player starts on column 2 under a mushroom block (row 9). The mushroom walks right, turns at the hard
+	// blocks on column 6 and comes back to the player. A brick waits on column 0, at the left edge.
+	valle::Game MakeMushroomGame()
+	{
+		return valle::Game({"1-1.txt"},
+		                   testlevels::LoaderFor({"", "B.*", "", "......H", "..M...H...|", Ground, Ground}));
+	}
+
+	// Jumps from standing and comes back down; returns the highest point the top of the player reached.
+	float JumpAndMeasureTop(valle::Game& game)
+	{
+		float highestTop = game.GetPlayer().AsEntity().GetY();
+		game.PressAction(EInputAction::Jump);
+		for (int frame = 0; frame < 90; ++frame)
+		{
+			game.Update(1.f / 60.f);
+			highestTop = std::min(highestTop, game.GetPlayer().AsEntity().GetY());
+		}
+		game.ReleaseAction(EInputAction::Jump);
+		return highestTop;
+	}
+} // namespace
+
+TEST(GameTest, StompingAGoombaScoresAndRemovesIt)
+{
+	// The player drops from row 8 onto a Goomba on row 12.
+	valle::Game game({"1-1.txt"}, testlevels::LoaderFor({".....M", "", "", "", ".....G....|", Ground, Ground}));
+	testing::NiceMock<MockGameObserver> observer;
+	game.AddObserver(&observer);
+
+	EXPECT_CALL(observer, OnEnemyDefeated(valle::EEntityType::Goomba)).Times(1);
+	EXPECT_CALL(observer, OnPointsAwarded(valle::Points::StompedEnemy, testing::_, testing::_)).Times(1);
+	EXPECT_CALL(observer, OnScoreChanged(valle::Points::StompedEnemy)).Times(1);
+	EXPECT_CALL(observer, OnEntityRemoved(testing::Property(&valle::IEntity::GetType, valle::EEntityType::Goomba)))
+	    .Times(1);
+	RunFor(game, 1.5f);
+
+	EXPECT_EQ(game.GetScore(), valle::Points::StompedEnemy);
+	EXPECT_EQ(game.GetLives(), valle::Game::StartingLives);
+	EXPECT_EQ(game.GetEntities().size(), 1u);
+	game.RemoveObserver(&observer);
+}
+
+TEST(GameTest, AGoombaWalkingIntoASmallPlayerKillsItAndTheLevelRestartsAfterThePause)
+{
+	valle::Game game({"1-1.txt"}, testlevels::LoaderFor({"..M.....G...|", Ground, Ground}));
+	testing::NiceMock<MockGameObserver> observer;
+	game.AddObserver(&observer);
+
+	// The life goes at the moment of death, so the HUD and the sounds react at once.
+	EXPECT_CALL(observer, OnPlayerDied(valle::Game::StartingLives - 1)).Times(1);
+	RunFor(game, 3.f);
+	ASSERT_EQ(game.GetPlayer().GetAction(), valle::EPlayerAction::Dead);
+	EXPECT_EQ(game.GetLives(), valle::Game::StartingLives - 1);
+
+	RunFor(game, valle::PhysicsConfig::DeathPauseDuration);
+
+	EXPECT_EQ(game.GetPlayer().GetAction(), valle::EPlayerAction::Idle);
+	EXPECT_EQ(game.GetStatus(), EGameStatus::Running);
+	game.RemoveObserver(&observer);
+}
+
+TEST(GameTest, KillPlayerFreezesTheWorldUntilThePauseEnds)
+{
+	valle::Game game = MakeFlatGame();
+	game.PressAction(EInputAction::MoveRight);
+	game.KillPlayer();
+	const float deathX = game.GetPlayer().AsEntity().GetX();
+
+	RunFor(game, valle::PhysicsConfig::DeathPauseDuration / 2.f);
+
+	EXPECT_FLOAT_EQ(game.GetPlayer().AsEntity().GetX(), deathX);
+	EXPECT_EQ(game.GetPlayer().GetAction(), valle::EPlayerAction::Dead);
+	EXPECT_EQ(game.GetLives(), valle::Game::StartingLives - 1);
+}
+
+TEST(GameTest, KillingThePlayerOnTheLastLifeEndsTheGameAfterThePause)
+{
+	valle::Game game = MakeFlatGame();
+	game.LoseLife();
+	game.LoseLife();
+	game.KillPlayer();
+	EXPECT_EQ(game.GetStatus(), EGameStatus::Running);
+
+	RunFor(game, valle::PhysicsConfig::DeathPauseDuration + 0.1f);
+
+	EXPECT_EQ(game.GetLives(), 0);
+	EXPECT_EQ(game.GetStatus(), EGameStatus::GameOver);
+}
+
+TEST(GameTest, WalkingIntoACoinCollectsIt)
+{
+	valle::Game game({"1-1.txt"}, testlevels::LoaderFor({"..M.C.....|", Ground, Ground}));
+	testing::NiceMock<MockGameObserver> observer;
+	game.AddObserver(&observer);
+
+	EXPECT_CALL(observer, OnCoinCollected(1)).Times(1);
+	EXPECT_CALL(observer, OnScoreChanged(valle::Points::Coin)).Times(1);
+	game.PressAction(EInputAction::MoveRight);
+	RunFor(game, 1.f);
+
+	EXPECT_EQ(game.GetCoins(), 1);
+	EXPECT_EQ(game.GetEntities().size(), 1u);
+	game.RemoveObserver(&observer);
+}
+
+TEST(GameTest, AMushroomFromABlockMakesThePlayerBig)
+{
+	valle::Game game = MakeMushroomGame();
+	RunFor(game, 0.1f);
+	testing::NiceMock<MockGameObserver> observer;
+	game.AddObserver(&observer);
+
+	EXPECT_CALL(observer, OnEntitySpawned(testing::Property(&valle::IEntity::GetType, valle::EEntityType::Mushroom)))
+	    .Times(1);
+	EXPECT_CALL(observer, OnPlayerFormChanged(valle::EPlayerForm::Big)).Times(1);
+	JumpAndMeasureTop(game);
+	RunFor(game, 3.f);
+
+	EXPECT_EQ(game.GetPlayer().GetForm(), valle::EPlayerForm::Big);
+	EXPECT_EQ(game.GetScore(), valle::Points::PowerUp);
+	game.RemoveObserver(&observer);
+}
+
+TEST(GameTest, ABigPlayerBreaksABrickAndCanJumpThroughItsCell)
+{
+	valle::Game game = MakeMushroomGame();
+	RunFor(game, 0.1f);
+	JumpAndMeasureTop(game);
+	RunFor(game, 3.f);
+	ASSERT_EQ(game.GetPlayer().GetForm(), valle::EPlayerForm::Big);
+	// Walk to the left edge, under the brick on column 0.
+	game.PressAction(EInputAction::MoveLeft);
+	RunFor(game, 1.f);
+	game.ReleaseAction(EInputAction::MoveLeft);
+	RunFor(game, 0.5f);
+	testing::NiceMock<MockGameObserver> observer;
+	game.AddObserver(&observer);
+
+	EXPECT_CALL(observer, OnEntityRemoved(testing::Property(&valle::IEntity::GetType, valle::EEntityType::BrickBlock)))
+	    .Times(1);
+	JumpAndMeasureTop(game);
+	const float highestTop = JumpAndMeasureTop(game);
+
+	// The brick filled row 9; with it gone the head rises above that row.
+	EXPECT_LT(highestTop, 9.f);
+	EXPECT_EQ(game.GetScore(), valle::Points::PowerUp + valle::Points::BrokenBrick);
+	game.RemoveObserver(&observer);
+}
+
+TEST(GameTest, LosingALifeTakesAwayThePowerUp)
+{
+	valle::Game game = MakeMushroomGame();
+	RunFor(game, 0.1f);
+	JumpAndMeasureTop(game);
+	RunFor(game, 3.f);
+	ASSERT_EQ(game.GetPlayer().GetForm(), valle::EPlayerForm::Big);
+
+	game.LoseLife();
+
+	EXPECT_EQ(game.GetPlayer().GetForm(), valle::EPlayerForm::Small);
 }

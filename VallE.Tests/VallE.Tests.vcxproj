@@ -58,11 +58,13 @@
     <ClCompile Include="src\ApiInheritanceTests.cpp" />
     <ClCompile Include="src\CameraTests.cpp" />
     <ClCompile Include="src\CollisionTests.cpp" />
+    <ClCompile Include="src\EntityTests.cpp" />
     <ClCompile Include="src\GameTests.cpp" />
     <ClCompile Include="src\LevelParserTests.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\ObserverTests.cpp" />
     <ClCompile Include="src\PlayerTests.cpp" />
+    <ClCompile Include="src\SaveDataTests.cpp" />
     <ClCompile Include="src\SmokeTests.cpp" />
     <ClCompile Include="src\TileMapTests.cpp" />
     <ClCompile Include="src\ViewportLayoutTests.cpp" />

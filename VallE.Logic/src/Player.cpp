@@ -18,16 +18,6 @@ namespace valle
 			return form == EPlayerForm::Small ? PhysicsConfig::SmallPlayerHeight : PhysicsConfig::BigPlayerHeight;
 		}
 
-		PhysicsBody MakeSpawnBody(TileCell spawnCell, EPlayerForm form)
-		{
-			PhysicsBody body;
-			body.width = PhysicsConfig::PlayerWidth;
-			body.height = GetHeightFor(form);
-			body.x = static_cast<float>(spawnCell.column) + (1.f - body.width) / 2.f;
-			body.y = static_cast<float>(spawnCell.row + 1) - body.height;
-			return body;
-		}
-
 		float MoveTowards(float current, float target, float maxChange)
 		{
 			if (current < target)
@@ -39,7 +29,8 @@ namespace valle
 	} // namespace
 
 	Player::Player(int id, TileCell spawnCell, EPlayerForm form)
-	    : Entity(id, EEntityType::Player, MakeSpawnBody(spawnCell, form)), m_form(form)
+	    : Entity(id, EEntityType::Player, MakeBodyInCell(spawnCell, PhysicsConfig::PlayerWidth, GetHeightFor(form))),
+	      m_form(form)
 	{
 	}
 
@@ -65,12 +56,12 @@ namespace valle
 
 	bool Player::IsInvincible() const
 	{
-		// The invincibility window after taking damage arrives with damage itself (Phase 3).
-		return false;
+		return m_invincibilityTimer > 0.f;
 	}
 
 	void Player::Update(float duration, IGameContext& context)
 	{
+		m_invincibilityTimer = std::max(0.f, m_invincibilityTimer - duration);
 		UpdateHorizontalVelocity(duration);
 		TryStartJump(context);
 
@@ -117,6 +108,74 @@ namespace valle
 			// Fireballs come with the Fire form (Target tier); Pause is handled by Game.
 			break;
 		}
+	}
+
+	void Player::OnCollision(Entity& other, ECollisionSide side, IGameContext& context)
+	{
+		// Only live things interact: a stomped enemy or a dead player is just scenery.
+		if (m_action == EPlayerAction::Dead || other.GetState() != EEntityState::Normal)
+		{
+			return;
+		}
+		switch (other.GetType())
+		{
+		case EEntityType::Goomba:
+			if (side == ECollisionSide::Bottom)
+			{
+				PhysicsBody& body = GetBody();
+				body.velocityY =
+				    -(m_held.jump ? PhysicsConfig::StompBounceSpeedJumpHeld : PhysicsConfig::StompBounceSpeed);
+				body.isGrounded = false;
+			}
+			else
+			{
+				TakeDamage(context);
+			}
+			break;
+		case EEntityType::Mushroom:
+			if (m_form == EPlayerForm::Small)
+			{
+				SetForm(EPlayerForm::Big, context);
+			}
+			break;
+		default:
+			break;
+		}
+	}
+
+	void Player::TakeDamage(IGameContext& context)
+	{
+		if (IsInvincible() || m_action == EPlayerAction::Dead)
+		{
+			return;
+		}
+		if (m_form == EPlayerForm::Small)
+		{
+			context.ReportPlayerKilled();
+			return;
+		}
+		SetForm(EPlayerForm::Small, context);
+		m_invincibilityTimer = PhysicsConfig::InvincibilityDuration;
+	}
+
+	void Player::Die()
+	{
+		m_action = EPlayerAction::Dead;
+		GetBody().velocityX = 0.f;
+		GetBody().velocityY = 0.f;
+		m_invincibilityTimer = 0.f;
+	}
+
+	void Player::SetForm(EPlayerForm form, IGameContext& context)
+	{
+		PhysicsBody& body = GetBody();
+		const float bottom = body.GetBottom();
+		// shortcut: growing under a low ceiling can leave the head inside a block; add crouch-sliding out of it
+		// if playtests hit that.
+		body.height = GetHeightFor(form);
+		body.y = bottom - body.height;
+		m_form = form;
+		context.ReportPlayerFormChanged(form);
 	}
 
 	int Player::GetInputDirection() const

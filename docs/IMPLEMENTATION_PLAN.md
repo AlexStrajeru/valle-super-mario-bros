@@ -1,6 +1,6 @@
 # Vall-E – Super Mario Bros: Implementation Plan
 
-Status: v2 (24 Nov 2026): Phase 1 and Phase 2 implemented in code, see [section 2](#2-where-the-project-stands) for what is still open. This is a living document: when the class diagram or the scope changes, update the affected section in the same pull request.
+Status: v2.2 (24 Nov 2026): Phase 1, Phase 2, the gameplay and the menus / saved data of Phase 3 implemented in code, see [section 2](#2-where-the-project-stands) for what is still open. This is a living document: when the class diagram or the scope changes, update the affected section in the same pull request.
 
 The class diagram in `diagrams/` stays the design source of truth. Where this plan proposes something the diagram does not have yet, it is listed in [section 10](#10-class-diagram-changes-this-plan-requires) so the diagram can be updated deliberately.
 
@@ -58,7 +58,9 @@ State after `feature/phase-1-2-foundations` (24 Nov 2026):
 | Logic | Fixed-step loop (1/120 s), `PhysicsConfig`, `PhysicsBody`, `PhysicsSystem`, `CollisionSystem` (per-axis AABB, corner correction, one block per bump, level edges, pit), `TileMap`, `Level`, `LevelLegend`, `LevelParser`, `Entity`, `IGameContext`, `EntityFactory`, `Block`, `Player` (walk, run, skid, variable jump, coyote time, jump buffer, Small form), pause, pit death with respawn, flagpole completes the level. |
 | UI | `Application`, `DisplayManager` (window from the desktop size, F11 fullscreen, vsync, resize), `ViewportLayout`, `SceneManager` / `IScene` (main menu, settings, game, pause overlay), `UiCanvas` + `Label` + `MenuList`, `InputMapper` (default bindings, rebindable), `AssetManager`, `Camera`, `EntityRenderer` (placeholder shapes), procedural `TileMapRenderer`. |
 | Level | `VallE.UI/assets/levels/1-1.txt` (160 columns: blocks, pipes, pits, stairs, flagpole). |
-| Tests | 111 tests: parser (every shipped level), tile map, collisions, player movement against the section 6.2 values, game loop and rules, observers, `ViewportLayout` against the table in 5.2, camera. |
+| Phase 3 gameplay | `Goomba`, `Coin`, `Mushroom`, block contents (`Block::OnBumped`: coin, mushroom, brick breaking when Big), Big form, stomp vs side hit, damage and 2 s invincibility, death pause in Logic, scoring (`Points`), entity spawn and removal events. UI: `HudObserver` (score, coins, lives), placeholder shapes for the new entities, invincibility blink. |
+| Phase 3 menus and saved data | API `IPreferences`, `IProfileManager` / `IProfile`, `ILevelCatalog`, `IGame::GetLevelIndex`; Logic `KeyValueFile` (versioned, atomic save), `Preferences`, `ProfileManager`, `Profile`, `LevelCatalog`. UI: main menu (Start Game, Select Level, Profiles, Options, About, Quit), `MenuPageScene` base for `SettingsScene` (volumes, fullscreen, FPS counter), `ControlsScene` (rebinding), `ProfilesScene`, `LevelSelectScene`, `AboutScene`; synthesized audio (`SoundSynthesizer`, `AudioPlayer`, `AudioObserver`); FPS counter. Data in `%APPDATA%\VallE\preferences.txt` and `profiles.txt`. |
+| Tests | 152 tests: the above plus entity rules (`EntityTests`), game-level scenarios (stomp, death pause, coin, mushroom, brick) and saved data (`SaveDataTests`: key-value file, preferences, profiles, level catalog). |
 | Class diagram | v1 in `diagrams/`; **v2 not drawn yet**: the classes above must be added in Visual Paradigm (section 10). |
 | Use Case diagram | **Missing.** Specified in [section 3](#3-use-cases); to be drawn in Visual Paradigm. |
 | Team | Roles R1–R4 not assigned yet ([section 11](#11-team-structure)); decisions D1–D8 applied as recommended, to be confirmed ([section 15](#15-open-decisions)). |
@@ -503,6 +505,10 @@ Profiles and preferences are stored under `%APPDATA%\VallE\`, never in the repos
 
 The current diagram is a good base. These are the additions and changes implied by sections 3 to 9, to be reviewed and applied to the `.vpp` in Phase 1. Everything in the API stays an interface or an enum.
 
+**24 Nov, Phase 3 menus:** new API `IPreferences`, `IProfileManager`, `IProfile`, `ILevelCatalog`, `IGame::GetLevelIndex`; Logic `KeyValueFile`, `Preferences`, `ProfileManager`, `Profile`, `LevelCatalog`; UI `MenuPageScene`, `ControlsScene`, `ProfilesScene`, `LevelSelectScene`, `AboutScene`, `ScopedGameObserver`, `AudioPlayer`, `AudioObserver`, `SoundSynthesizer`. All still to be drawn in the `.vpp`.
+
+**24 Nov, Phase 3:** new Logic classes `Goomba`, `Coin`, `Mushroom`, `Points`; `IGameContext` gained the scoring, coin, enemy, form, death and spawn reports; `Entity` gained removal marking and the shared `Walk`; UI gained `HudObserver`. All still to be drawn in the `.vpp`.
+
 **24 Nov:** the API changes (except the profile, preferences, catalog and editor interfaces), every Logic internal except `LevelSerializer` and the profile / preferences classes, and the UI classes up to `EntityRenderer` now exist in code; they still have to be drawn in the `.vpp`. Additions not listed below: `Block`, `IGameContext`, `ECollisionSide`, `LevelLegend`, `LevelInfo` / `EntitySpawn` (Logic); `SceneContext`, `PauseScene`, `Label`, `InputChange` (UI). `IScreen` became `IScene`, and the `*Screen` classes became `*Scene`.
 
 ### API (`VallE.Logic/include/VallE`)
@@ -626,6 +632,8 @@ Goal: the MVP is feature-complete.
 
 Exit criteria: a full run of level 1 from the main menu to level complete or game over, with HUD, sound and animations; all tests pass.
 
+**Status (24 Nov):** R1 and R2 done except Koopa and Fire Flower (Target tier). R3 done: settings applied at once and saved, key rebinding, profiles, level select with unlocking, about page. R4: `HudObserver` and `AudioObserver` done; the sounds and the music are synthesized in code until the asset pack (D1) arrives. Still open: `EffectsObserver` and sprite animations (asset pack and atlas format, D4). The fullscreen key stays F11 (not rebindable) so a rebinding can never lock the player out of it. `OnPlayerDied` is now sent at the moment of death; the level restarts after the death pause. Known simplifications, marked `shortcut:` in the code: an item appears on top of its block at once instead of rising out of it; growing under a low ceiling can leave the head inside a block; enemies do not collide with each other and are not knocked out by a block bumped under them.
+
 ### Phase 4 – Stabilisation (30 Nov – 4 Dec)
 
 No new features. Bug fixing, physics tuning from playtests, test coverage, removing duplicated code, diagrams synchronised with the code and re-exported to PDF, a clean clone built and run on a second machine, Release build checked. Saturday 5 December is buffer; the milestone build is tagged `v0.1`.
@@ -701,10 +709,10 @@ To settle in Phase 1. The recommendation is what the rest of this plan assumes. 
 |---|---|---|---|---|
 | D1 | Asset source | original art; a CC0 pack; a mix | A CC0 pack for the first milestone, original art later. | Pack not chosen yet; `assets/CREDITS.md` exists. |
 | D2 | Logic step rate and render interpolation | 60 or 120 steps per second; with or without interpolation | 120 steps per second, no interpolation at first. Add interpolation only if motion looks uneven on high-refresh monitors. | Applied (`PhysicsConfig::StepDuration`). |
-| D3 | Where settings are persisted | `IPreferences` implemented in Logic; a separate settings file handled in the UI | `IPreferences` in Logic: one parser, testable, shared with profiles. | Phase 3. |
+| D3 | Where settings are persisted | `IPreferences` implemented in Logic; a separate settings file handled in the UI | `IPreferences` in Logic: one parser, testable, shared with profiles. | Applied (`Preferences` and `ProfileManager` share `KeyValueFile`). |
 | D4 | Atlas metadata format | JSON with a library from vcpkg (UI only); custom text | JSON, because sprite tools export it. | Phase 3, with the first atlas. |
 | D5 | Aspect ratio policy | fixed height with flexible width; fixed 16:9 with bars | Fixed height with flexible width ([section 5.2](#52-world-view-policy-fixed-height-flexible-width)). | Applied (`ViewportLayout`). |
-| D6 | Fullscreen hotkey | F5 (current branch); F11; Alt+Enter | F11, the usual convention, and rebindable. | F11 applied (`DisplayManager::FullscreenKey`); rebinding with the settings page. |
+| D6 | Fullscreen hotkey | F5 (current branch); F11; Alt+Enter | F11, the usual convention, and rebindable. | F11 applied (`DisplayManager::FullscreenKey`); kept fixed, the game actions are rebindable. |
 | D7 | Level timer | keep; drop | Keep in the Target tier, not in the MVP. | `time=` is parsed and stored; no timer rule yet. |
 | D8 | MVP cut | as in [section 1](#1-goals-and-scope) | Confirm or adjust as a team. | To confirm. |
 

@@ -3,6 +3,9 @@
 #include <utility>
 
 #include "Block.h"
+#include "Coin.h"
+#include "Goomba.h"
+#include "Mushroom.h"
 
 namespace valle
 {
@@ -12,13 +15,22 @@ namespace valle
 		{
 			return std::make_unique<Block>(id, spawn.type, spawn.cell, spawn.contents);
 		}
+
+		// For the entity types whose constructor only needs the starting cell.
+		template <typename EntityType> std::unique_ptr<Entity> CreateInCell(int id, const EntitySpawn& spawn)
+		{
+			return std::make_unique<EntityType>(id, spawn.cell);
+		}
 	} // namespace
 
 	EntityFactory::EntityFactory()
 	{
-		// shortcut: Goomba, Koopa, Coin and the items arrive in Phase 3; their spawns are parsed but skipped.
+		// shortcut: Koopa and the Fire Flower are Target tier; their spawns are parsed but skipped.
 		Register(EEntityType::BrickBlock, CreateBlock);
 		Register(EEntityType::QuestionBlock, CreateBlock);
+		Register(EEntityType::Goomba, CreateInCell<Goomba>);
+		Register(EEntityType::Coin, CreateInCell<Coin>);
+		Register(EEntityType::Mushroom, CreateInCell<Mushroom>);
 	}
 
 	void EntityFactory::Register(EEntityType type, Creator creator)

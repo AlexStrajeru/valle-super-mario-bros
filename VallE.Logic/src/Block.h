@@ -4,12 +4,13 @@
 
 #include "Entity.h"
 #include "TileMap.h"
+#include "VallE/EPlayerForm.h"
 
 namespace valle
 {
 	// Brick or question block: one solid cell that the tile collisions treat like a tile (see TileMap).
-	// Being hit from below is reported to the observers (OnBlockHit); breaking bricks and releasing the
-	// contents are Phase 3 rules.
+	// A question block releases its contents once and becomes Used; a brick breaks under a big player and
+	// only bumps under a small one.
 	class Block : public Entity
 	{
 	public:
@@ -18,6 +19,9 @@ namespace valle
 		TileCell GetCell() const;
 		// The item a question block releases when hit; empty for a brick.
 		std::optional<EEntityType> GetContents() const;
+
+		// The player's head hit the block from below. A Used block ignores the hit.
+		void OnBumped(EPlayerForm bumperForm, IGameContext& context);
 
 	private:
 		TileCell m_cell;

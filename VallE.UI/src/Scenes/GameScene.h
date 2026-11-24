@@ -5,9 +5,11 @@
 #include <memory>
 #include <optional>
 
+#include "Audio/AudioObserver.h"
 #include "Input/InputMapper.h"
 #include "Rendering/Camera.h"
 #include "Rendering/EntityRenderer.h"
+#include "Rendering/HudObserver.h"
 #include "Scenes/IScene.h"
 #include "Scenes/SceneContext.h"
 #include "Tiles/TileAtlas.h"
@@ -18,11 +20,13 @@
 
 // The level being played. Owns the IGame, forwards the mapped input to it, follows the player with the camera
 // and draws the tiles and the entities from the Logic queries. Observes the game for status changes: pausing
-// pushes the pause overlay, the end of a level or of the run shows a message.
+// pushes the pause overlay, the end of a level or of the run shows a message. The HUD draws over the world.
+// The end of a level or of a run is recorded on the active profile and saved.
 class GameScene : public IScene, private valle::IGameObserver
 {
 public:
-	explicit GameScene(SceneContext& sceneContext);
+	// Plays the catalog's levels from firstLevelIndex to the last one.
+	GameScene(SceneContext& sceneContext, std::size_t firstLevelIndex);
 	~GameScene() override;
 
 	GameScene(const GameScene&) = delete;
@@ -44,8 +48,11 @@ private:
 	void DrawWorld(sf::RenderTarget& target);
 	void DrawStatusMessage(sf::RenderTarget& target);
 	void ReturnToMainMenu();
+	void RecordProgress(bool isLevelCompleted);
 
 	SceneContext& context;
+	// Position in the catalog of the game's first level.
+	std::size_t firstLevelIndex;
 	std::unique_ptr<valle::IGame> game;
 	Camera camera;
 	EntityRenderer entityRenderer;
@@ -54,4 +61,10 @@ private:
 	std::optional<TileMapRenderer> tileMap;
 	bool areTilesStale = true;
 	Label statusLabel;
+	// Declared after game: they unregister from the game when destroyed.
+	HudObserver hud;
+	AudioObserver audio;
+	bool hasSaveFailed = false;
+	// Seconds since the scene started; drives the invincibility blink.
+	float elapsedSeconds = 0.f;
 };

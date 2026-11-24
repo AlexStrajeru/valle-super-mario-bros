@@ -1,5 +1,6 @@
 #include "Widgets/MenuList.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <utility>
@@ -133,6 +134,14 @@ std::size_t MenuList::GetSelectedIndex() const
 void MenuList::SetValue(std::size_t index, const std::string& value)
 {
 	values[index] = value;
+}
+
+void MenuList::SetRows(std::vector<std::string> rowLabels)
+{
+	labels = std::move(rowLabels);
+	values.assign(labels.size(), "");
+	hoverProgress.assign(labels.size(), 0.f);
+	selectedIndex = std::min(selectedIndex, labels.size() - 1);
 }
 
 sf::FloatRect MenuList::GetRowBounds(std::size_t index) const

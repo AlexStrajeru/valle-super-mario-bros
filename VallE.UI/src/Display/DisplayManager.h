@@ -11,10 +11,11 @@
 class DisplayManager
 {
 public:
-	// Decision D6: F11, the usual convention. Becomes rebindable with the settings page (Phase 3).
+	// Decision D6: F11, the usual convention. Kept fixed so a rebinding can never lock the player out of it;
+	// the controls page refuses it for game actions.
 	static constexpr sf::Keyboard::Key FullscreenKey = sf::Keyboard::Key::F11;
 
-	explicit DisplayManager(std::string windowTitle);
+	DisplayManager(std::string windowTitle, bool isFullscreen);
 
 	sf::RenderWindow& GetWindow();
 	const ViewportLayout& GetLayout() const;

@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+#include "Block.h"
 #include "PhysicsConfig.h"
+#include "Points.h"
 
 namespace valle
 {
@@ -147,23 +149,26 @@ namespace valle
 		}
 	}
 
+	void Game::KillPlayer()
+	{
+		if (m_status != EGameStatus::Running || m_player->GetAction() == EPlayerAction::Dead)
+		{
+			return;
+		}
+		m_player->Die();
+		// The pause lives in Logic because it affects gameplay (implementation plan, section 8.1).
+		m_deathTimer = PhysicsConfig::DeathPauseDuration;
+		TakeLife();
+	}
+
 	void Game::LoseLife()
 	{
 		if (m_lives == 0)
 		{
 			return;
 		}
-		--m_lives;
-		const int livesLeft = m_lives;
-		m_observerList.NotifyAll([livesLeft](IGameObserver& observer) { observer.OnPlayerDied(livesLeft); });
-		if (m_lives == 0)
-		{
-			SetStatus(EGameStatus::GameOver);
-			return;
-		}
-		// shortcut: the level restarts at once; the short pause with the death animation comes in Phase 3,
-		// with its timer here in Logic (implementation plan, section 8.1).
-		LoadLevel(m_levelIndex);
+		TakeLife();
+		FinishDeath();
 	}
 
 	std::size_t Game::GetLevelIndex() const
@@ -193,11 +198,15 @@ namespace valle
 		{
 			return;
 		}
-		// shortcut: the block only reports the hit; breaking bricks and releasing contents come in Phase 3.
-		if (const Entity* block = FindEntity(*blockId))
+		Entity* entity = FindEntity(*blockId);
+		if (entity == nullptr || entity->GetState() == EEntityState::Used)
 		{
-			m_observerList.NotifyAll([block](IGameObserver& observer) { observer.OnBlockHit(*block); });
+			return;
 		}
+		// The block layer of the tile map only ever refers to blocks.
+		Block& block = static_cast<Block&>(*entity);
+		m_observerList.NotifyAll([&block](IGameObserver& observer) { observer.OnBlockHit(block); });
+		block.OnBumped(m_player->GetForm(), *this);
 	}
 
 	void Game::ReportGoalReached()
@@ -205,22 +214,154 @@ namespace valle
 		CompleteLevel();
 	}
 
+	void Game::ReportPointsAwarded(int points, float x, float y)
+	{
+		m_score += points;
+		const int score = m_score;
+		m_observerList.NotifyAll([points, x, y](IGameObserver& observer) { observer.OnPointsAwarded(points, x, y); });
+		m_observerList.NotifyAll([score](IGameObserver& observer) { observer.OnScoreChanged(score); });
+	}
+
+	void Game::ReportCoinCollected(float x, float y)
+	{
+		++m_coins;
+		const int coins = m_coins;
+		m_observerList.NotifyAll([coins](IGameObserver& observer) { observer.OnCoinCollected(coins); });
+		ReportPointsAwarded(Points::Coin, x, y);
+	}
+
+	void Game::ReportEnemyDefeated(EEntityType enemyType)
+	{
+		m_observerList.NotifyAll([enemyType](IGameObserver& observer) { observer.OnEnemyDefeated(enemyType); });
+	}
+
+	void Game::ReportPlayerFormChanged(EPlayerForm newForm)
+	{
+		m_playerForm = newForm;
+		m_observerList.NotifyAll([newForm](IGameObserver& observer) { observer.OnPlayerFormChanged(newForm); });
+	}
+
+	void Game::ReportPlayerKilled()
+	{
+		KillPlayer();
+	}
+
+	void Game::SpawnEntity(EEntityType type, TileCell cell)
+	{
+		if (std::unique_ptr<Entity> entity = CreateEntity({type, cell, std::nullopt}))
+		{
+			m_spawnedEntities.push_back(std::move(entity));
+		}
+	}
+
 	void Game::Step()
 	{
 		++m_stepCount;
+		if (m_player->GetAction() == EPlayerAction::Dead)
+		{
+			// The world stands still during the death pause.
+			m_deathTimer -= PhysicsConfig::StepDuration;
+			if (m_deathTimer <= 0.f)
+			{
+				FinishDeath();
+			}
+			return;
+		}
+
 		UpdateActivation();
+		const float previousPlayerBottom = m_player->GetBody().GetBottom();
 		m_player->Update(PhysicsConfig::StepDuration, *this);
 		for (const std::unique_ptr<Entity>& entity : m_entities)
 		{
-			if (entity->IsActive())
+			if (entity->IsActive() && !entity->IsMarkedForRemoval())
 			{
 				entity->Update(PhysicsConfig::StepDuration, *this);
 			}
 		}
-		if (HasFallenIntoPit())
+		ResolveEntityCollisions(previousPlayerBottom);
+		if (HasFallenIntoPit(m_player->GetBody()))
 		{
-			LoseLife();
+			KillPlayer();
 		}
+		FinishStep();
+	}
+
+	void Game::TakeLife()
+	{
+		--m_lives;
+		// Power-ups are lost with the life.
+		m_playerForm = EPlayerForm::Small;
+		const int livesLeft = m_lives;
+		m_observerList.NotifyAll([livesLeft](IGameObserver& observer) { observer.OnPlayerDied(livesLeft); });
+	}
+
+	void Game::FinishDeath()
+	{
+		if (m_lives == 0)
+		{
+			SetStatus(EGameStatus::GameOver);
+			return;
+		}
+		LoadLevel(m_levelIndex);
+	}
+
+	void Game::ResolveEntityCollisions(float previousPlayerBottom)
+	{
+		// shortcut: only player-entity pairs; enemies pass through each other and a bumped block does not knock
+		// out the enemy standing on it. Add entity-entity pairs together with Koopa shells.
+		const PhysicsBody& playerBody = m_player->GetBody();
+		for (const std::unique_ptr<Entity>& entity : m_entities)
+		{
+			if (m_player->GetAction() == EPlayerAction::Dead)
+			{
+				return;
+			}
+			const PhysicsBody& body = entity->GetBody();
+			const bool overlaps = playerBody.x < body.GetRight() && body.x < playerBody.GetRight() &&
+			                      playerBody.y < body.GetBottom() && body.y < playerBody.GetBottom();
+			if (!overlaps || !entity->IsActive() || entity->IsMarkedForRemoval())
+			{
+				continue;
+			}
+
+			// A stomp: falling, with the feet above the entity's middle in the previous step (section 7.2).
+			const bool isStomp = playerBody.velocityY > 0.f && previousPlayerBottom <= body.y + body.height / 2.f;
+			const bool isPlayerOnTheLeft = playerBody.GetCenterX() < body.GetCenterX();
+			const ECollisionSide entitySide =
+			    isStomp ? ECollisionSide::Top : (isPlayerOnTheLeft ? ECollisionSide::Left : ECollisionSide::Right);
+			const ECollisionSide playerSide =
+			    isStomp ? ECollisionSide::Bottom : (isPlayerOnTheLeft ? ECollisionSide::Right : ECollisionSide::Left);
+			m_player->OnCollision(*entity, playerSide, *this);
+			entity->OnCollision(*m_player, entitySide, *this);
+		}
+	}
+
+	void Game::FinishStep()
+	{
+		for (const std::unique_ptr<Entity>& entity : m_entities)
+		{
+			if (HasFallenIntoPit(entity->GetBody()))
+			{
+				entity->MarkForRemoval();
+			}
+			if (!entity->IsMarkedForRemoval())
+			{
+				continue;
+			}
+			if (entity->GetType() == EEntityType::BrickBlock || entity->GetType() == EEntityType::QuestionBlock)
+			{
+				m_level->GetTileMap().ClearBlock(static_cast<const Block&>(*entity).GetCell());
+			}
+			m_observerList.NotifyAll([&entity](IGameObserver& observer) { observer.OnEntityRemoved(*entity); });
+		}
+		std::erase_if(m_entities, [](const std::unique_ptr<Entity>& entity) { return entity->IsMarkedForRemoval(); });
+
+		for (std::unique_ptr<Entity>& entity : m_spawnedEntities)
+		{
+			m_observerList.NotifyAll([&entity](IGameObserver& observer) { observer.OnEntitySpawned(*entity); });
+			m_entities.push_back(std::move(entity));
+		}
+		m_spawnedEntities.clear();
 	}
 
 	void Game::UpdateActivation()
@@ -233,9 +374,9 @@ namespace valle
 		}
 	}
 
-	bool Game::HasFallenIntoPit() const
+	bool Game::HasFallenIntoPit(const PhysicsBody& body) const
 	{
-		return m_player->GetBody().y > static_cast<float>(m_level->GetHeight()) + PhysicsConfig::PitDeathDepth;
+		return body.y > static_cast<float>(m_level->GetHeight()) + PhysicsConfig::PitDeathDepth;
 	}
 
 	void Game::LoadLevel(std::size_t levelIndex)
@@ -243,7 +384,9 @@ namespace valle
 		m_level = std::make_unique<Level>(m_levelLoader(m_levelPaths[levelIndex]));
 		m_levelIndex = levelIndex;
 		m_entities.clear();
+		m_spawnedEntities.clear();
 		m_unsimulatedTime = 0.f;
+		m_deathTimer = 0.f;
 		m_player = std::make_unique<Player>(m_nextEntityId++, m_level->GetPlayerSpawn(), m_playerForm);
 		SpawnEntities();
 	}
@@ -252,18 +395,27 @@ namespace valle
 	{
 		for (const EntitySpawn& spawn : m_level->GetEntitySpawns())
 		{
-			std::unique_ptr<Entity> entity = m_entityFactory.Create(m_nextEntityId, spawn);
+			std::unique_ptr<Entity> entity = CreateEntity(spawn);
 			if (!entity)
 			{
 				continue;
 			}
-			++m_nextEntityId;
 			if (spawn.type == EEntityType::BrickBlock || spawn.type == EEntityType::QuestionBlock)
 			{
 				m_level->GetTileMap().SetBlock(spawn.cell, entity->GetId());
 			}
 			m_entities.push_back(std::move(entity));
 		}
+	}
+
+	std::unique_ptr<Entity> Game::CreateEntity(const EntitySpawn& spawn)
+	{
+		std::unique_ptr<Entity> entity = m_entityFactory.Create(m_nextEntityId, spawn);
+		if (entity)
+		{
+			++m_nextEntityId;
+		}
+		return entity;
 	}
 
 	void Game::SetStatus(EGameStatus newStatus)
@@ -276,7 +428,7 @@ namespace valle
 		m_observerList.NotifyAll([newStatus](IGameObserver& observer) { observer.OnStatusChanged(newStatus); });
 	}
 
-	const Entity* Game::FindEntity(int id) const
+	Entity* Game::FindEntity(int id) const
 	{
 		const auto found = std::ranges::find_if(
 		    m_entities, [id](const std::unique_ptr<Entity>& entity) { return entity->GetId() == id; });
