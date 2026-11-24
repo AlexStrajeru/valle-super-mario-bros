@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 #include "Sprites/CharacterSkins.h"
+#include "Sprites/PixelArtPainter.h"
 #include "Sprites/PlayerFrames.h"
 
 namespace
@@ -30,18 +31,6 @@ namespace
 		}
 		return 0;
 	}
-
-	void PaintFrame(sf::Image& image, const PixelArt& frame, const CharacterSkin& skin, valle::EPlayerForm form,
-	                sf::Vector2u origin)
-	{
-		for (unsigned int y = 0; y < frame.GetHeight(); ++y)
-		{
-			for (unsigned int x = 0; x < frame.GetWidth(); ++x)
-			{
-				image.setPixel({origin.x + x, origin.y + y}, CharacterSkins::GetColor(skin, form, frame.GetKey(x, y)));
-			}
-		}
-	}
 } // namespace
 
 SpriteAtlas::SpriteAtlas()
@@ -56,8 +45,10 @@ SpriteAtlas::SpriteAtlas()
 			const PlayerFrames::FrameSet& frames = GetFrames(form);
 			for (unsigned int frame = 0; frame < frameCount; ++frame)
 			{
-				PaintFrame(image, frames[frame], CharacterSkins::All[skin], form,
-				           {frame * PlayerFrames::PixelsPerTile, skin * SkinBandHeight + GetStripTop(form)});
+				const CharacterSkin& character = CharacterSkins::All[skin];
+				PaintPixelArt(image, frames[frame],
+				              {frame * PlayerFrames::PixelsPerTile, skin * SkinBandHeight + GetStripTop(form)},
+				              [&character, form](char key) { return CharacterSkins::GetColor(character, form, key); });
 			}
 		}
 	}

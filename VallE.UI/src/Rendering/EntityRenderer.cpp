@@ -110,6 +110,10 @@ namespace
 	}
 } // namespace
 
+EntityRenderer::EntityRenderer(std::size_t characterIndex) : m_characterIndex(characterIndex)
+{
+}
+
 void EntityRenderer::Draw(sf::RenderTarget& target, const valle::IEntity& entity, const TileAtlas& tileAtlas) const
 {
 	const sf::Vector2f position(entity.GetX(), entity.GetY());
@@ -153,8 +157,7 @@ void EntityRenderer::Draw(sf::RenderTarget& target, const valle::IEntity& entity
 void EntityRenderer::DrawPlayer(sf::RenderTarget& target, const valle::IPlayer& player, const PlayerPose& pose) const
 {
 	const valle::IEntity& entity = player.AsEntity();
-	// shortcut: always the first character (RED); the character select chooses it later.
-	const sf::IntRect frameRect = m_spriteAtlas.GetPlayerRect(0, pose.form, pose.frame);
+	const sf::IntRect frameRect = m_spriteAtlas.GetPlayerRect(m_characterIndex, pose.form, pose.frame);
 	sf::Sprite sprite(m_spriteAtlas.GetTexture(), frameRect);
 	// Feet on the bottom-centre of the hitbox, which is narrower and a little shorter than the frame.
 	sprite.setOrigin({static_cast<float>(frameRect.size.x) / 2.f, static_cast<float>(frameRect.size.y)});

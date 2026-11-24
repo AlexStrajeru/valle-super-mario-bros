@@ -3,9 +3,11 @@
 #include <SFML/Graphics/Color.hpp>
 
 #include <array>
+#include <cstddef>
 #include <string_view>
 
 #include "VallE/EPlayerForm.h"
+#include "VallE/IProfileManager.h"
 
 // One playable character: the shared player frames painted with its own colours,
 // and a second pair of colours for the fire form.
@@ -29,4 +31,8 @@ namespace CharacterSkins
 
 	// The colour of one PlayerFrames key for this character in this form; transparent for '.' and unknown keys.
 	sf::Color GetColor(const CharacterSkin& skin, valle::EPlayerForm form, char key);
+
+	// The character chosen on the active profile (index into All), or the first one without a profile.
+	// A stored value past the end of the list (e.g. from a newer version) gives the last character.
+	std::size_t GetActiveCharacter(const valle::IProfileManager& profiles);
 } // namespace CharacterSkins

@@ -1,6 +1,7 @@
 #include "Scenes/MainMenuScene.h"
 
 #include <memory>
+#include <stdexcept>
 
 #include "Audio/AudioPlayer.h"
 #include "Display/DisplayManager.h"
@@ -10,6 +11,7 @@
 #include "Scenes/ProfilesScene.h"
 #include "Scenes/SceneManager.h"
 #include "Scenes/SettingsScene.h"
+#include "Sprites/CharacterSkins.h"
 #include "Widgets/MenuCommon.h"
 
 namespace
@@ -18,6 +20,8 @@ namespace
 	const sf::Color HintColor(255, 255, 255, 170);
 	// Left of the Profile placeholder in the top-right corner, level with it.
 	const sf::Vector2f ProfileLabelOffset(-110.f, -12.f);
+	// Horizontal middle of the character selector, as a share of the screen width.
+	constexpr float CharacterSelectorCenter = 0.76f;
 
 	// Order must match the labels passed to the menu list.
 	enum class MainMenuOption
@@ -43,7 +47,8 @@ MainMenuScene::MainMenuScene(SceneContext& sceneContext)
                {MenuContentLeft, 300.f}, MenuPanelWidth - 2.f * MenuContentLeft),
       logo("VALL-E", LogoBounds), hint(sceneContext.font, "Arrow keys or mouse to navigate, Enter to select", 18,
                                        EAnchor::BottomLeft, {MenuContentLeft - UiCanvas::SafeMargin, 0.f}),
-      profileLabel(sceneContext.font, "", 24, EAnchor::TopRight, ProfileLabelOffset)
+      profileLabel(sceneContext.font, "", 24, EAnchor::TopRight, ProfileLabelOffset),
+      characterSelector(sceneContext.font)
 {
 	hint.SetColor(HintColor);
 	context.audio.PlayMusic();
@@ -55,6 +60,10 @@ void MainMenuScene::HandleEvent(const sf::Event& event)
 	{
 		ActivateOption(*activatedIndex);
 	}
+	if (const auto chosenCharacter = characterSelector.HandleEvent(event, context.display.GetWindow()))
+	{
+		ChooseCharacter(*chosenCharacter);
+	}
 }
 
 void MainMenuScene::Update(float deltaSeconds)
@@ -62,6 +71,9 @@ void MainMenuScene::Update(float deltaSeconds)
 	menuList.Update(deltaSeconds);
 	// The profiles page sits on top of this scene, so the name is read again after it closes.
 	profileLabel.SetText(DescribeActiveProfile(context.profiles));
+	characterSelector.SetEnabled(context.profiles.GetActiveProfileIndex().has_value());
+	characterSelector.SetCharacter(CharacterSkins::GetActiveCharacter(context.profiles));
+	characterSelector.Update(deltaSeconds);
 }
 
 void MainMenuScene::Draw(sf::RenderTarget& target)
@@ -73,10 +85,24 @@ void MainMenuScene::Draw(sf::RenderTarget& target)
 	target.draw(logo);
 	DrawSpritePlaceholder(target, context.font, {viewSize.x - 136.f, 16.f}, {120.f, 48.f}, "Profile");
 	profileLabel.Draw(target);
-	DrawSpritePlaceholder(target, context.font, {viewSize.x * 0.72f, viewSize.y - 300.f}, {120.f, 180.f}, "PLAYER");
+	characterSelector.SetBottomCenter({viewSize.x * CharacterSelectorCenter, viewSize.y - MenuGroundHeight});
+	characterSelector.Draw(target);
 
 	menuList.Draw(target);
 	hint.Draw(target);
+}
+
+void MainMenuScene::ChooseCharacter(std::size_t characterIndex)
+{
+	context.profiles.SetActiveCharacter(static_cast<int>(characterIndex));
+	try
+	{
+		context.profiles.Save();
+	}
+	catch (const std::runtime_error&)
+	{
+		// The choice stays in memory and is saved with the next change to the profiles.
+	}
 }
 
 void MainMenuScene::ActivateOption(std::size_t index)

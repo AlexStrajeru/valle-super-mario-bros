@@ -1,11 +1,10 @@
 #include "Widgets/MenuCommon.h"
 
 #include <cmath>
+#include <cstdint>
 
 namespace
 {
-	constexpr float GroundHeight = 120.f;
-
 	void DrawCloud(sf::RenderTarget& target, sf::Vector2f position)
 	{
 		sf::CircleShape puff;
@@ -29,6 +28,20 @@ namespace
 		target.draw(hill);
 	}
 } // namespace
+
+float Approach(float current, float target, float speed, float deltaSeconds)
+{
+	return current + (target - current) * (1.f - std::exp(-speed * deltaSeconds));
+}
+
+sf::Color Blend(sf::Color from, sf::Color to, float amount)
+{
+	const auto mix = [amount](std::uint8_t fromChannel, std::uint8_t toChannel) {
+		const float fromValue = static_cast<float>(fromChannel);
+		return static_cast<std::uint8_t>(fromValue + (static_cast<float>(toChannel) - fromValue) * amount);
+	};
+	return {mix(from.r, to.r), mix(from.g, to.g), mix(from.b, to.b), mix(from.a, to.a)};
+}
 
 sf::Text MakeCenteredText(const sf::Font& font, const std::string& string, unsigned int characterSize,
                           sf::Vector2f center)
@@ -59,7 +72,7 @@ void DrawMenuBackground(sf::RenderTarget& target)
 	static const sf::Clock backgroundClock;
 	const float elapsedSeconds = backgroundClock.getElapsedTime().asSeconds();
 	const sf::Vector2f viewSize = target.getView().getSize();
-	const float groundTop = viewSize.y - GroundHeight;
+	const float groundTop = viewSize.y - MenuGroundHeight;
 
 	sf::RectangleShape sky(viewSize);
 	sky.setFillColor(SkyColor);
@@ -76,7 +89,7 @@ void DrawMenuBackground(sf::RenderTarget& target)
 	DrawHill(target, viewSize.x * 0.62f, groundTop, 170.f, sf::Color(0, 140, 0));
 	DrawHill(target, viewSize.x * 0.84f, groundTop, 280.f, sf::Color(0, 168, 0));
 
-	sf::RectangleShape ground({viewSize.x, GroundHeight});
+	sf::RectangleShape ground({viewSize.x, MenuGroundHeight});
 	ground.setPosition({0.f, groundTop});
 	ground.setFillColor(sf::Color(200, 76, 12));
 	target.draw(ground);

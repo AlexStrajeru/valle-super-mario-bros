@@ -1,5 +1,8 @@
 #include "Sprites/CharacterSkins.h"
 
+#include <algorithm>
+#include <optional>
+
 namespace CharacterSkins
 {
 	sf::Color GetColor(const CharacterSkin& skin, valle::EPlayerForm form, char key)
@@ -22,5 +25,16 @@ namespace CharacterSkins
 		default:
 			return sf::Color::Transparent;
 		}
+	}
+
+	std::size_t GetActiveCharacter(const valle::IProfileManager& profiles)
+	{
+		const std::optional<std::size_t> active = profiles.GetActiveProfileIndex();
+		if (!active)
+		{
+			return 0;
+		}
+		const auto stored = static_cast<std::size_t>(std::max(0, profiles.GetProfile(*active).GetCharacterIndex()));
+		return std::min(stored, All.size() - 1);
 	}
 } // namespace CharacterSkins

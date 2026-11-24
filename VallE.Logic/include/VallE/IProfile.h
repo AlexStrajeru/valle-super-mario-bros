@@ -14,5 +14,8 @@ namespace valle
 		// Levels the profile may start from level select: always at least 1, the first level.
 		virtual int GetUnlockedLevelCount() const = 0;
 		virtual int GetBestScore() const = 0;
+		// The playable character chosen on this profile, in the UI's own numbering (0 is the first): the logic
+		// stores it without interpreting it, like the key bindings.
+		virtual int GetCharacterIndex() const = 0;
 	};
 } // namespace valle

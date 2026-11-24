@@ -193,6 +193,24 @@ TEST_F(PlayerTest, PressingAgainstTheMotionSkidsAndTurnsAround)
 	EXPECT_EQ(player.AsEntity().GetFacing(), valle::EDirection::Left);
 }
 
+TEST_F(PlayerTest, PressingTheOtherWayInTheAirTurnsThePlayerAround)
+{
+	Settle();
+	Hold(EInputAction::MoveRight);
+	StepFor(0.5f);
+	Hold(EInputAction::Jump);
+	StepFor(0.1f);
+	ASSERT_FALSE(player.IsGrounded());
+	Release(EInputAction::MoveRight);
+	Hold(EInputAction::MoveLeft);
+
+	StepFor(0.02f);
+
+	EXPECT_FALSE(player.IsGrounded());
+	EXPECT_GT(GetVelocityX(), 0.f);
+	EXPECT_EQ(player.AsEntity().GetFacing(), valle::EDirection::Left);
+}
+
 TEST_F(PlayerTest, HoldingJumpReachesAboutFourTiles)
 {
 	Settle();
