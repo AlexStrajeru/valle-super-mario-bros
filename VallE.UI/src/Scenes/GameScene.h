@@ -8,6 +8,7 @@
 #include "Audio/AudioObserver.h"
 #include "Input/InputMapper.h"
 #include "Rendering/Camera.h"
+#include "Rendering/EffectsObserver.h"
 #include "Rendering/EntityRenderer.h"
 #include "Rendering/HudObserver.h"
 #include "Scenes/IScene.h"
@@ -64,6 +65,7 @@ private:
 	// Declared after game: they unregister from the game when destroyed.
 	HudObserver hud;
 	AudioObserver audio;
+	EffectsObserver effects;
 	bool hasSaveFailed = false;
 	// Seconds since the scene started; drives the invincibility blink.
 	float elapsedSeconds = 0.f;

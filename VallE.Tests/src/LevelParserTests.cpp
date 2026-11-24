@@ -104,6 +104,15 @@ TEST(LevelParserTest, ReadsEntitiesAndBlockContents)
 	EXPECT_EQ(level.GetTile(0, 12), valle::ETileType::Empty);
 }
 
+TEST(LevelParserTest, ReadsAQuestionBlockWithAFireFlower)
+{
+	const valle::Level level = testlevels::MakeLevel({"F", "..M.|", std::string(40, '#')});
+
+	ASSERT_EQ(level.GetEntitySpawns().size(), 1u);
+	EXPECT_EQ(level.GetEntitySpawns()[0].type, valle::EEntityType::QuestionBlock);
+	EXPECT_EQ(level.GetEntitySpawns()[0].contents, valle::EEntityType::FireFlower);
+}
+
 TEST(LevelParserTest, AcceptsWindowsLineEndings)
 {
 	std::string text = testlevels::MakeLevelText(testlevels::FlatGround());

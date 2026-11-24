@@ -5,15 +5,20 @@
 namespace
 {
 	constexpr unsigned int HudTextSize = 40;
+	// Coins and time share the middle of the top edge.
+	constexpr float CenterLabelOffset = 220.f;
 } // namespace
 
 HudObserver::HudObserver(const sf::Font& font, valle::IGame& game)
     : ScopedGameObserver(game), m_scoreLabel(font, "", HudTextSize, EAnchor::TopLeft),
-      m_coinsLabel(font, "", HudTextSize, EAnchor::TopCenter), m_livesLabel(font, "", HudTextSize, EAnchor::TopRight)
+      m_coinsLabel(font, "", HudTextSize, EAnchor::TopCenter, {-CenterLabelOffset, 0.f}),
+      m_livesLabel(font, "", HudTextSize, EAnchor::TopRight),
+      m_timeLabel(font, "", HudTextSize, EAnchor::TopCenter, {CenterLabelOffset, 0.f})
 {
 	ShowScore(game.GetScore());
 	ShowCoins(game.GetCoins());
 	ShowLives(game.GetLives());
+	ShowTime(game.GetRemainingTime());
 }
 
 void HudObserver::Draw(sf::RenderTarget& target) const
@@ -21,6 +26,7 @@ void HudObserver::Draw(sf::RenderTarget& target) const
 	m_scoreLabel.Draw(target);
 	m_coinsLabel.Draw(target);
 	m_livesLabel.Draw(target);
+	m_timeLabel.Draw(target);
 }
 
 void HudObserver::OnScoreChanged(int newScore)
@@ -38,14 +44,17 @@ void HudObserver::OnPlayerDied(int livesLeft)
 	ShowLives(livesLeft);
 }
 
-void HudObserver::OnStatusChanged(valle::EGameStatus newStatus)
+void HudObserver::OnTimeChanged(int secondsLeft)
 {
-	if (newStatus == valle::EGameStatus::Running)
-	{
-		ShowScore(GetGame().GetScore());
-		ShowCoins(GetGame().GetCoins());
-		ShowLives(GetGame().GetLives());
-	}
+	ShowTime(secondsLeft);
+}
+
+void HudObserver::OnLevelStarted()
+{
+	ShowScore(GetGame().GetScore());
+	ShowCoins(GetGame().GetCoins());
+	ShowLives(GetGame().GetLives());
+	ShowTime(GetGame().GetRemainingTime());
 }
 
 void HudObserver::ShowScore(int score)
@@ -56,6 +65,11 @@ void HudObserver::ShowScore(int score)
 void HudObserver::ShowCoins(int coins)
 {
 	m_coinsLabel.SetText(std::format("COINS  {:02}", coins));
+}
+
+void HudObserver::ShowTime(int seconds)
+{
+	m_timeLabel.SetText(std::format("TIME  {:03}", seconds));
 }
 
 void HudObserver::ShowLives(int lives)

@@ -25,7 +25,6 @@ namespace valle
 		{
 			return;
 		}
-		const TileCell cellAbove{m_cell.column, m_cell.row - 1};
 		if (GetType() == EEntityType::BrickBlock)
 		{
 			if (bumperForm != EPlayerForm::Small)
@@ -38,12 +37,15 @@ namespace valle
 
 		if (m_contents == EEntityType::Coin)
 		{
-			context.ReportCoinCollected(static_cast<float>(cellAbove.column), static_cast<float>(cellAbove.row));
+			// The coin pops out above the block.
+			context.ReportCoinCollected(GetX(), GetY() - 1.f);
 		}
 		else if (m_contents)
 		{
-			// shortcut: the item appears on top of the block at once; rising out of it is a UI effect for later.
-			context.SpawnEntity(*m_contents, cellAbove);
+			// A player who is already big gets the next power-up instead of a second mushroom.
+			const bool isUpgraded = m_contents == EEntityType::Mushroom && bumperForm != EPlayerForm::Small;
+			// The item starts inside the block and rises out of it (PowerUp).
+			context.SpawnEntity(isUpgraded ? EEntityType::FireFlower : *m_contents, m_cell);
 		}
 		SetState(EEntityState::Used);
 	}

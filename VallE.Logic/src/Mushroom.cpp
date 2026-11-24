@@ -1,28 +1,19 @@
 #include "Mushroom.h"
 
 #include "PhysicsConfig.h"
-#include "Points.h"
 
 namespace valle
 {
-	Mushroom::Mushroom(int id, TileCell cell)
-	    : Entity(id, EEntityType::Mushroom, MakeBodyInCell(cell, PhysicsConfig::ItemSize, PhysicsConfig::ItemSize))
+	Mushroom::Mushroom(int id, TileCell cell) : PowerUp(id, EEntityType::Mushroom, cell)
 	{
 		GetBody().velocityX = PhysicsConfig::ItemWalkSpeed;
 	}
 
 	void Mushroom::Update(float duration, IGameContext& context)
 	{
-		Walk(duration, context.GetTileMap());
-	}
-
-	void Mushroom::OnCollision(Entity& other, ECollisionSide /*side*/, IGameContext& context)
-	{
-		if (other.GetType() != EEntityType::Player)
+		if (!UpdateEmerging(duration, context.GetTileMap()))
 		{
-			return;
+			Walk(duration, context.GetTileMap());
 		}
-		context.ReportPointsAwarded(Points::PowerUp, GetX(), GetY());
-		MarkForRemoval();
 	}
 } // namespace valle

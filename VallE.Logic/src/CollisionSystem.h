@@ -31,6 +31,8 @@ namespace valle
 	public:
 		// Moves the body by velocity * duration and updates isGrounded.
 		static TileCollisionResult MoveAndCollide(PhysicsBody& body, float duration, const TileMap& tileMap);
+		// True when the hitbox overlaps no solid cell (resting exactly on a cell edge does not count).
+		static bool IsAreaFree(const PhysicsBody& body, const TileMap& tileMap);
 
 	private:
 		static void MoveHorizontally(PhysicsBody& body, float distance, const TileMap& tileMap,

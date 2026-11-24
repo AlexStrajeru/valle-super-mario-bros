@@ -45,6 +45,7 @@ namespace valle
 		int GetScore() const override;
 		int GetCoins() const override;
 		int GetLives() const override;
+		int GetRemainingTime() const override;
 		bool HasNextLevel() const override;
 		std::size_t GetLevelIndex() const override;
 		const IPlayer& GetPlayer() const override;
@@ -56,6 +57,7 @@ namespace valle
 		void RemoveObserver(IGameObserver* observer) override;
 
 		// Rule hooks, not part of the public API; public so the tests can drive the rules directly.
+		// Ends the level; the seconds left on the timer become points (Points::TimeBonusPerSecond).
 		void CompleteLevel();
 		// Takes a life (OnPlayerDied) and starts the death pause (PhysicsConfig::DeathPauseDuration); when it ends,
 		// the game is over or the level starts again. Only while running, and once per life.
@@ -63,6 +65,11 @@ namespace valle
 		// The same without the pause: ends the game when the last life is lost; otherwise the current level starts
 		// again with a small player.
 		void LoseLife();
+		// IGameContext, public so the tests can check the fireball limit without a Fire-form run.
+		void SpawnFireball(float x, float y, EDirection direction) override;
+		// IGameContext, public so the tests can drive the stomp chain directly. Points::StompedEnemy, doubled for
+		// every stomp since the player last stood on the ground.
+		void ReportEnemyStomped(EEntityType enemyType, float x, float y) override;
 		// Number of fixed steps simulated since the game was created.
 		std::uint64_t GetStepCount() const;
 
@@ -82,11 +89,18 @@ namespace valle
 		void Step();
 		// One life less, the power-up lost, observers told.
 		void TakeLife();
-		// After the death pause: game over or the level again.
+		// After the death pause: game over, or the level again with the score and coins it started with.
 		void FinishDeath();
 		void UpdateActivation();
+		// One step off the level timer; the player dies when it runs out.
+		void UpdateTimer();
 		// Player against every active entity (section 7.3); previousPlayerBottom decides stomps.
-		void ResolveEntityCollisions(float previousPlayerBottom);
+		void ResolvePlayerCollisions(float previousPlayerBottom);
+		// Every pair of active entities other than the player and the blocks: enemies against each other
+		// (turning around, sliding shells) and fireballs against enemies.
+		void ResolveEntityPairs();
+		// An enemy standing on a bumped block is knocked out.
+		void KnockOutEnemiesOn(TileCell cell);
 		// Removes the entities marked for removal or fallen out of the level, then adds the ones spawned
 		// during the step.
 		void FinishStep();
@@ -111,6 +125,13 @@ namespace valle
 		std::vector<std::unique_ptr<Entity>> m_spawnedEntities;
 		int m_nextEntityId = 1;
 		float m_deathTimer = 0.f;
+		// The level timer, in fixed steps so it counts down without rounding drift.
+		std::int64_t m_timerSteps = 0;
+		// Stomps since the player last stood on the ground.
+		int m_stompChain = 0;
+		// Score and coins when the current level started; a death that replays the level restores them.
+		int m_levelStartScore = 0;
+		int m_levelStartCoins = 0;
 
 		float m_unsimulatedTime = 0.f;
 		std::uint64_t m_stepCount = 0;

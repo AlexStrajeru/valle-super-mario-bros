@@ -71,11 +71,14 @@
     <ClInclude Include="src\CollisionSystem.h" />
     <ClInclude Include="src\Coin.h" />
     <ClInclude Include="src\ECollisionSide.h" />
+    <ClInclude Include="src\Enemy.h" />
     <ClInclude Include="src\Entity.h" />
     <ClInclude Include="src\EntityFactory.h" />
+    <ClInclude Include="src\Fireball.h" />
     <ClInclude Include="src\Game.h" />
     <ClInclude Include="src\Goomba.h" />
     <ClInclude Include="src\IGameContext.h" />
+    <ClInclude Include="src\Koopa.h" />
     <ClInclude Include="src\KeyValueFile.h" />
     <ClInclude Include="src\Level.h" />
     <ClInclude Include="src\LevelCatalog.h" />
@@ -88,6 +91,7 @@
     <ClInclude Include="src\PhysicsSystem.h" />
     <ClInclude Include="src\Player.h" />
     <ClInclude Include="src\Points.h" />
+    <ClInclude Include="src\PowerUp.h" />
     <ClInclude Include="src\Preferences.h" />
     <ClInclude Include="src\Profile.h" />
     <ClInclude Include="src\ProfileManager.h" />
@@ -97,10 +101,13 @@
     <ClCompile Include="src\Block.cpp" />
     <ClCompile Include="src\CollisionSystem.cpp" />
     <ClCompile Include="src\Coin.cpp" />
+    <ClCompile Include="src\Enemy.cpp" />
     <ClCompile Include="src\Entity.cpp" />
     <ClCompile Include="src\EntityFactory.cpp" />
+    <ClCompile Include="src\Fireball.cpp" />
     <ClCompile Include="src\Game.cpp" />
     <ClCompile Include="src\Goomba.cpp" />
+    <ClCompile Include="src\Koopa.cpp" />
     <ClCompile Include="src\KeyValueFile.cpp" />
     <ClCompile Include="src\Level.cpp" />
     <ClCompile Include="src\LevelCatalog.cpp" />
@@ -109,6 +116,7 @@
     <ClCompile Include="src\Mushroom.cpp" />
     <ClCompile Include="src\ObserverList.cpp" />
     <ClCompile Include="src\PhysicsSystem.cpp" />
+    <ClCompile Include="src\PowerUp.cpp" />
     <ClCompile Include="src\Player.cpp" />
     <ClCompile Include="src\Preferences.cpp" />
     <ClCompile Include="src\Profile.cpp" />

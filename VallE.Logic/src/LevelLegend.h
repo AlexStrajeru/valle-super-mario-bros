@@ -20,6 +20,7 @@ namespace valle
 	//   .  empty            #  ground          H  hard block     P  pipe          |  flagpole (goal)
 	//   M  player start     G  Goomba          K  Koopa          C  coin
 	//   B  brick block      ?  question block with a coin        *  question block with a mushroom
+	//   F  question block with a Fire Flower
 	//
 	// A cell that holds an entity has an empty tile.
 	class LevelLegend
