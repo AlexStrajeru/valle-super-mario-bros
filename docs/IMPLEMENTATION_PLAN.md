@@ -1,6 +1,6 @@
 # Vall-E – Super Mario Bros: Implementation Plan
 
-Status: draft v1 (11 Nov 2026). This is a living document: when the class diagram or the scope changes, update the affected section in the same pull request.
+Status: v2 (24 Nov 2026): Phase 1 and Phase 2 implemented in code, see [section 2](#2-where-the-project-stands) for what is still open. This is a living document: when the class diagram or the scope changes, update the affected section in the same pull request.
 
 The class diagram in `diagrams/` stays the design source of truth. Where this plan proposes something the diagram does not have yet, it is listed in [section 10](#10-class-diagram-changes-this-plan-requires) so the diagram can be updated deliberately.
 
@@ -49,18 +49,21 @@ The class diagram describes the Target tier. The MVP implements a subset of it; 
 
 ## 2. Where the project stands
 
-| Area | State on `main` |
+State after `feature/phase-1-2-foundations` (24 Nov 2026):
+
+| Area | State |
 |---|---|
-| Repository, build, dependencies | Done. `VallE.sln` with `VallE.Logic`, `VallE.UI`, `VallE.Tests`; vcpkg manifest (SFML 3.1.0, GoogleTest 1.18.0). |
-| Class diagram | v1 in `diagrams/` (52 elements, 4 packages). |
+| Repository, build, dependencies | Done. `VallE.sln` with `VallE.Logic`, `VallE.UI`, `VallE.Tests`; vcpkg manifest (SFML 3.1.0, GoogleTest 1.18.0). Debug and Release build with no warnings. |
+| Logic API | Done: interfaces and enums only; `Version.h/.cpp` removed. |
+| Logic | Fixed-step loop (1/120 s), `PhysicsConfig`, `PhysicsBody`, `PhysicsSystem`, `CollisionSystem` (per-axis AABB, corner correction, one block per bump, level edges, pit), `TileMap`, `Level`, `LevelLegend`, `LevelParser`, `Entity`, `IGameContext`, `EntityFactory`, `Block`, `Player` (walk, run, skid, variable jump, coyote time, jump buffer, Small form), pause, pit death with respawn, flagpole completes the level. |
+| UI | `Application`, `DisplayManager` (window from the desktop size, F11 fullscreen, vsync, resize), `ViewportLayout`, `SceneManager` / `IScene` (main menu, settings, game, pause overlay), `UiCanvas` + `Label` + `MenuList`, `InputMapper` (default bindings, rebindable), `AssetManager`, `Camera`, `EntityRenderer` (placeholder shapes), procedural `TileMapRenderer`. |
+| Level | `VallE.UI/assets/levels/1-1.txt` (160 columns: blocks, pipes, pits, stairs, flagpole). |
+| Tests | 111 tests: parser (every shipped level), tile map, collisions, player movement against the section 6.2 values, game loop and rules, observers, `ViewportLayout` against the table in 5.2, camera. |
+| Class diagram | v1 in `diagrams/`; **v2 not drawn yet**: the classes above must be added in Visual Paradigm (section 10). |
 | Use Case diagram | **Missing.** Specified in [section 3](#3-use-cases); to be drawn in Visual Paradigm. |
-| Game code | None. `Version.h/.cpp` is a placeholder; `VallE.UI/src/main.cpp` opens an empty window; the two tests only check the toolchain. |
-| Branches in progress | `feature/main-menu`, `feature/profile-manager`, `feature/settings-page` (no commits yet), `feature/utility-keybinds` (fullscreen toggle on F5). |
+| Team | Roles R1–R4 not assigned yet ([section 11](#11-team-structure)); decisions D1–D8 applied as recommended, to be confirmed ([section 15](#15-open-decisions)). |
 
-Two things to settle before those branches grow:
-
-1. **Three menu features are starting in parallel with no shared UI foundation.** Without a common scene manager, layout system and widgets, each branch will invent its own inside `main.cpp`, and they will conflict and duplicate code. Phase 1 lands that foundation first ([section 4.3](#43-ui-structure)).
-2. **`feature/utility-keybinds` hardcodes a 1920×1080 window.** That is larger than a 1366×768 laptop screen. Window size must come from the desktop mode ([section 5.5](#55-window-modes)), and the toggle belongs in a `DisplayManager`, not in `main.cpp`.
+The two risks noted in v1 are resolved: the menus now share one UI foundation (`SceneManager`, `UiCanvas`, widgets), and the window size comes from the desktop mode instead of a hardcoded 1920×1080, with the toggle in `DisplayManager`.
 
 ---
 
@@ -473,7 +476,18 @@ M.....G..........C....|...
 ##########################
 ```
 
-One character per tile or entity; the legend is defined in one place in Logic. Levels are 15 rows tall and any width of at least 35 columns. The same format will be written by the level editor, with a round-trip test (parse → serialize → parse gives the same level).
+One character per tile or entity; the legend is defined in one place in Logic (`LevelLegend`):
+
+| Symbol | Meaning | Symbol | Meaning |
+|---|---|---|---|
+| `.` | empty | `M` | player start (exactly one) |
+| `#` | ground | `G` | Goomba |
+| `H` | hard block | `K` | Koopa |
+| `P` | pipe | `C` | coin |
+| `\|` | flagpole, the goal (at least one) | `B` | brick block |
+| `?` | question block with a coin | `*` | question block with a mushroom |
+
+A cell that holds an entity has an empty tile. `name` is required; `time` (default 300) and `background` (default `overworld`) are optional. Errors name the line and the column. Levels are 15 rows tall and any width of at least 35 columns. The same format will be written by the level editor, with a round-trip test (parse → serialize → parse gives the same level).
 
 ### 9.4 Atlas format (UI)
 
@@ -488,6 +502,8 @@ Profiles and preferences are stored under `%APPDATA%\VallE\`, never in the repos
 ## 10. Class diagram changes this plan requires
 
 The current diagram is a good base. These are the additions and changes implied by sections 3 to 9, to be reviewed and applied to the `.vpp` in Phase 1. Everything in the API stays an interface or an enum.
+
+**24 Nov:** the API changes (except the profile, preferences, catalog and editor interfaces), every Logic internal except `LevelSerializer` and the profile / preferences classes, and the UI classes up to `EntityRenderer` now exist in code; they still have to be drawn in the `.vpp`. Additions not listed below: `Block`, `IGameContext`, `ECollisionSide`, `LevelLegend`, `LevelInfo` / `EntitySpawn` (Logic); `SceneContext`, `PauseScene`, `Label`, `InputChange` (UI). `IScreen` became `IScene`, and the `*Screen` classes became `*Scene`.
 
 ### API (`VallE.Logic/include/VallE`)
 
@@ -580,6 +596,8 @@ Goal: everyone can work in parallel without stepping on each other.
 
 Exit criteria: the solution builds; an empty main menu scales correctly on the test matrix; the API compiles and is reviewed by all four.
 
+**Status (24 Nov):** all code deliverables done. `Button` is the row of `MenuList` (one widget instead of two). Still open, and not code: the team review of the API, role assignment, confirming D1–D8, the Use Case diagram and class diagram v2 in Visual Paradigm, and a CC0 asset pack (tiles are procedural, entities are placeholder shapes, the font falls back to Arial).
+
 ### Phase 2 – Vertical slice (16 – 22 Nov)
 
 Goal: a character that runs and jumps through a real level, on any screen.
@@ -592,6 +610,8 @@ Goal: a character that runs and jumps through a real level, on any screen.
 | R4 | `TileMapRenderer`, `EntityRenderer` with placeholder sprites, `Camera`, world view from `ViewportLayout`. |
 
 Exit criteria: the player can traverse level 1 with tile collisions at every size in the test matrix; movement feels right to at least three team members.
+
+**Status (24 Nov):** all deliverables done and unit-tested; checked in the running game at 16:9, 5:4 (letterbox) and ultrawide (pillarbox). Also done early from Phase 3: pit death with respawn, the flagpole completing the level, and the level-complete / game-over messages. Still open: the full manual test matrix of section 5.6 (Windows scaling 125 % / 150 %, a monitor above 60 Hz) and the playtest by three team members.
 
 ### Phase 3 – Core gameplay (23 – 29 Nov)
 
@@ -675,18 +695,18 @@ Prepared now by: text-based levels, `EntityFactory`, no level content in code, s
 
 ## 15. Open decisions
 
-To settle in Phase 1. The recommendation is what the rest of this plan assumes.
+To settle in Phase 1. The recommendation is what the rest of this plan assumes. The code follows every recommendation; the Status column says where, so the team can confirm or overrule each one.
 
-| # | Decision | Options | Recommendation |
-|---|---|---|---|
-| D1 | Asset source | original art; a CC0 pack; a mix | A CC0 pack for the first milestone, original art later. |
-| D2 | Logic step rate and render interpolation | 60 or 120 steps per second; with or without interpolation | 120 steps per second, no interpolation at first. Add interpolation only if motion looks uneven on high-refresh monitors. |
-| D3 | Where settings are persisted | `IPreferences` implemented in Logic; a separate settings file handled in the UI | `IPreferences` in Logic: one parser, testable, shared with profiles. |
-| D4 | Atlas metadata format | JSON with a library from vcpkg (UI only); custom text | JSON, because sprite tools export it. |
-| D5 | Aspect ratio policy | fixed height with flexible width; fixed 16:9 with bars | Fixed height with flexible width ([section 5.2](#52-world-view-policy-fixed-height-flexible-width)). |
-| D6 | Fullscreen hotkey | F5 (current branch); F11; Alt+Enter | F11, the usual convention, and rebindable. |
-| D7 | Level timer | keep; drop | Keep in the Target tier, not in the MVP. |
-| D8 | MVP cut | as in [section 1](#1-goals-and-scope) | Confirm or adjust as a team. |
+| # | Decision | Options | Recommendation | Status (24 Nov) |
+|---|---|---|---|---|
+| D1 | Asset source | original art; a CC0 pack; a mix | A CC0 pack for the first milestone, original art later. | Pack not chosen yet; `assets/CREDITS.md` exists. |
+| D2 | Logic step rate and render interpolation | 60 or 120 steps per second; with or without interpolation | 120 steps per second, no interpolation at first. Add interpolation only if motion looks uneven on high-refresh monitors. | Applied (`PhysicsConfig::StepDuration`). |
+| D3 | Where settings are persisted | `IPreferences` implemented in Logic; a separate settings file handled in the UI | `IPreferences` in Logic: one parser, testable, shared with profiles. | Phase 3. |
+| D4 | Atlas metadata format | JSON with a library from vcpkg (UI only); custom text | JSON, because sprite tools export it. | Phase 3, with the first atlas. |
+| D5 | Aspect ratio policy | fixed height with flexible width; fixed 16:9 with bars | Fixed height with flexible width ([section 5.2](#52-world-view-policy-fixed-height-flexible-width)). | Applied (`ViewportLayout`). |
+| D6 | Fullscreen hotkey | F5 (current branch); F11; Alt+Enter | F11, the usual convention, and rebindable. | F11 applied (`DisplayManager::FullscreenKey`); rebinding with the settings page. |
+| D7 | Level timer | keep; drop | Keep in the Target tier, not in the MVP. | `time=` is parsed and stored; no timer rule yet. |
+| D8 | MVP cut | as in [section 1](#1-goals-and-scope) | Confirm or adjust as a team. | To confirm. |
 
 ---
 

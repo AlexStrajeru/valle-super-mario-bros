@@ -1,7 +1,6 @@
-#include "MenuCommon.h"
+#include "Widgets/MenuCommon.h"
 
 #include <cmath>
-#include <stdexcept>
 
 namespace
 {
@@ -29,21 +28,10 @@ namespace
 		hill.setFillColor(color);
 		target.draw(hill);
 	}
-}
-
-sf::Font LoadMenuFont()
-{
-	sf::Font font;
-	// shortcut: falls back to a Windows system font, add assets/fonts/menu.ttf when the art is ready
-	if (!font.openFromFile("assets/fonts/menu.ttf") && !font.openFromFile("C:/Windows/Fonts/arial.ttf"))
-	{
-		throw std::runtime_error("Missing font: assets/fonts/menu.ttf");
-	}
-	return font;
-}
+} // namespace
 
 sf::Text MakeCenteredText(const sf::Font& font, const std::string& string, unsigned int characterSize,
-	sf::Vector2f center)
+                          sf::Vector2f center)
 {
 	sf::Text text(font, string, characterSize);
 	const sf::FloatRect bounds = text.getLocalBounds();
@@ -53,7 +41,7 @@ sf::Text MakeCenteredText(const sf::Font& font, const std::string& string, unsig
 }
 
 void DrawSpritePlaceholder(sf::RenderTarget& target, const sf::Font& font, sf::Vector2f position, sf::Vector2f size,
-	const std::string& label)
+                           const std::string& label)
 {
 	sf::RectangleShape box(size);
 	box.setPosition(position);
@@ -72,6 +60,10 @@ void DrawMenuBackground(sf::RenderTarget& target)
 	const float elapsedSeconds = backgroundClock.getElapsedTime().asSeconds();
 	const sf::Vector2f viewSize = target.getView().getSize();
 	const float groundTop = viewSize.y - GroundHeight;
+
+	sf::RectangleShape sky(viewSize);
+	sky.setFillColor(SkyColor);
+	target.draw(sky);
 
 	for (int cloudIndex = 0; cloudIndex < 4; ++cloudIndex)
 	{

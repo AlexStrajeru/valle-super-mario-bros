@@ -61,23 +61,48 @@
 
   <ItemGroup>
     <ClCompile Include="src\main.cpp" />
-    <ClCompile Include="src\MainMenuScreen.cpp" />
-    <ClCompile Include="src\MenuCommon.cpp" />
-    <ClCompile Include="src\MenuList.cpp" />
-    <ClCompile Include="src\SettingsScreen.cpp" />
+    <ClCompile Include="src\App\Application.cpp" />
+    <ClCompile Include="src\Assets\AssetManager.cpp" />
+    <ClCompile Include="src\Display\DisplayManager.cpp" />
+    <ClCompile Include="src\Display\ViewportLayout.cpp" />
+    <ClCompile Include="src\Input\InputMapper.cpp" />
+    <ClCompile Include="src\Rendering\Camera.cpp" />
+    <ClCompile Include="src\Rendering\EntityRenderer.cpp" />
+    <ClCompile Include="src\Scenes\GameScene.cpp" />
+    <ClCompile Include="src\Scenes\MainMenuScene.cpp" />
+    <ClCompile Include="src\Scenes\PauseScene.cpp" />
+    <ClCompile Include="src\Scenes\SceneManager.cpp" />
+    <ClCompile Include="src\Scenes\SettingsScene.cpp" />
     <ClCompile Include="src\Tiles\TileAtlas.cpp" />
     <ClCompile Include="src\Tiles\TileCanvas.cpp" />
     <ClCompile Include="src\Tiles\TileGenerators.cpp" />
     <ClCompile Include="src\Tiles\TileLogo.cpp" />
     <ClCompile Include="src\Tiles\TileMapRenderer.cpp" />
+    <ClCompile Include="src\Widgets\Label.cpp" />
+    <ClCompile Include="src\Widgets\MenuCommon.cpp" />
+    <ClCompile Include="src\Widgets\MenuList.cpp" />
+    <ClCompile Include="src\Widgets\UiCanvas.cpp" />
   </ItemGroup>
 
   <ItemGroup>
-    <ClInclude Include="src\IScreen.h" />
-    <ClInclude Include="src\MainMenuScreen.h" />
-    <ClInclude Include="src\MenuCommon.h" />
-    <ClInclude Include="src\MenuList.h" />
-    <ClInclude Include="src\SettingsScreen.h" />
+    <ClInclude Include="src\App\Application.h" />
+    <ClInclude Include="src\Assets\AssetManager.h" />
+    <ClInclude Include="src\Display\DisplayManager.h" />
+    <ClInclude Include="src\Display\ViewportLayout.h" />
+    <ClInclude Include="src\Input\InputMapper.h" />
+    <ClInclude Include="src\Rendering\Camera.h" />
+    <ClInclude Include="src\Rendering\EntityRenderer.h" />
+    <ClInclude Include="src\Scenes\GameScene.h" />
+    <ClInclude Include="src\Scenes\IScene.h" />
+    <ClInclude Include="src\Scenes\MainMenuScene.h" />
+    <ClInclude Include="src\Scenes\PauseScene.h" />
+    <ClInclude Include="src\Scenes\SceneContext.h" />
+    <ClInclude Include="src\Scenes\SceneManager.h" />
+    <ClInclude Include="src\Scenes\SettingsScene.h" />
+    <ClInclude Include="src\Widgets\Label.h" />
+    <ClInclude Include="src\Widgets\MenuCommon.h" />
+    <ClInclude Include="src\Widgets\MenuList.h" />
+    <ClInclude Include="src\Widgets\UiCanvas.h" />
     <ClInclude Include="src\Tiles\ETileArt.h" />
     <ClInclude Include="src\Tiles\ITileGenerator.h" />
     <ClInclude Include="src\Tiles\TileAtlas.h" />

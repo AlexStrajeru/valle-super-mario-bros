@@ -63,14 +63,36 @@
     <ClInclude Include="include\VallE\IGameObserver.h" />
     <ClInclude Include="include\VallE\ILevel.h" />
     <ClInclude Include="include\VallE\IPlayer.h" />
-    <ClInclude Include="include\VallE\Version.h" />
+    <ClInclude Include="src\Block.h" />
+    <ClInclude Include="src\CollisionSystem.h" />
+    <ClInclude Include="src\ECollisionSide.h" />
+    <ClInclude Include="src\Entity.h" />
+    <ClInclude Include="src\EntityFactory.h" />
     <ClInclude Include="src\Game.h" />
+    <ClInclude Include="src\IGameContext.h" />
+    <ClInclude Include="src\Level.h" />
+    <ClInclude Include="src\LevelLegend.h" />
+    <ClInclude Include="src\LevelParser.h" />
     <ClInclude Include="src\ObserverList.h" />
+    <ClInclude Include="src\PhysicsBody.h" />
+    <ClInclude Include="src\PhysicsConfig.h" />
+    <ClInclude Include="src\PhysicsSystem.h" />
+    <ClInclude Include="src\Player.h" />
+    <ClInclude Include="src\TileMap.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="src\Block.cpp" />
+    <ClCompile Include="src\CollisionSystem.cpp" />
+    <ClCompile Include="src\Entity.cpp" />
+    <ClCompile Include="src\EntityFactory.cpp" />
     <ClCompile Include="src\Game.cpp" />
+    <ClCompile Include="src\Level.cpp" />
+    <ClCompile Include="src\LevelLegend.cpp" />
+    <ClCompile Include="src\LevelParser.cpp" />
     <ClCompile Include="src\ObserverList.cpp" />
-    <ClCompile Include="src\Version.cpp" />
+    <ClCompile Include="src\PhysicsSystem.cpp" />
+    <ClCompile Include="src\Player.cpp" />
+    <ClCompile Include="src\TileMap.cpp" />
   </ItemGroup>
 
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

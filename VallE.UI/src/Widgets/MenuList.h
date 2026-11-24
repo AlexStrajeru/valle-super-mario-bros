@@ -10,7 +10,8 @@
 class MenuList
 {
 public:
-	MenuList(const sf::Font& menuFont, std::vector<std::string> rowLabels, sf::Vector2f listTopLeft, float listRowWidth);
+	MenuList(const sf::Font& menuFont, std::vector<std::string> rowLabels, sf::Vector2f listTopLeft,
+	         float listRowWidth);
 
 	// Returns the row activated by Enter or a left click.
 	std::optional<std::size_t> HandleEvent(const sf::Event& event, const sf::RenderWindow& window);

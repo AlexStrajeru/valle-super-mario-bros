@@ -1,24 +1,40 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <memory>
 #include <string>
 #include <vector>
 
+#include "Entity.h"
+#include "EntityFactory.h"
+#include "IGameContext.h"
+#include "Level.h"
+#include "LevelParser.h"
 #include "ObserverList.h"
+#include "Player.h"
 #include "VallE/IGame.h"
 
 namespace valle
 {
-	// Skeleton: implements the public API so the UI and the tests can be built against it.
-	// The fixed-step loop, the level, the player and the entities are added in Phase 2.
-	// Run-wide state (score, coins, lives, player form) lives here; per-level state lives in Level.
-	class Game : public IGame
+	// Reads the level at a path. The default reads the file with LevelParser; the tests pass levels in memory.
+	using LevelLoader = std::function<Level(const std::string& path)>;
+
+	// The game: a list of levels played in order, the fixed-step loop and the game rules.
+	// Run-wide state (score, coins, lives, player form) lives here; per-level state (tiles, entities, player
+	// position) is rebuilt from the level file whenever a level starts.
+	class Game : public IGame, private IGameContext
 	{
 	public:
 		static constexpr int StartingLives = 3;
 
-		explicit Game(std::vector<std::string> levelPaths);
+		// Loads the first level immediately. Throws std::invalid_argument for an empty list and
+		// LevelFormatError for a level that cannot be read.
+		explicit Game(std::vector<std::string> levelPaths, LevelLoader levelLoader = &LevelParser::ParseFile);
 
+		// Runs as many fixed steps as fit in the elapsed time (clamped to PhysicsConfig::MaxFrameDuration);
+		// the remainder carries over to the next call. Nothing moves unless the status is Running.
 		void Update(float deltaTime) override;
 		void PressAction(EInputAction action) override;
 		void ReleaseAction(EInputAction action) override;
@@ -31,29 +47,55 @@ namespace valle
 		int GetLives() const override;
 		bool HasNextLevel() const override;
 		const IPlayer& GetPlayer() const override;
+		// Blocks and other entities first, the player last (so it is drawn in front).
 		std::vector<const IEntity*> GetEntities() const override;
 		const ILevel& GetLevel() const override;
 
 		void AddObserver(IGameObserver* observer) override;
 		void RemoveObserver(IGameObserver* observer) override;
 
-		// Rule hooks for the flagpole and the damage rules (Phase 2); not part of the public API.
+		// Rule hooks, not part of the public API; public so the tests can drive the rules directly.
 		void CompleteLevel();
-		// Ends the game when the last life is lost.
+		// Ends the game when the last life is lost; otherwise the current level starts again.
 		void LoseLife();
 		// Zero-based position in the level list.
 		std::size_t GetLevelIndex() const;
+		// Number of fixed steps simulated since the game was created.
+		std::uint64_t GetStepCount() const;
 
 	private:
+		// IGameContext
+		const TileMap& GetTileMap() const override;
+		void ReportPlayerJumped() override;
+		void ReportCeilingBump(TileCell cell) override;
+		void ReportGoalReached() override;
+
+		void Step();
+		void UpdateActivation();
+		bool HasFallenIntoPit() const;
 		void LoadLevel(std::size_t levelIndex);
+		void SpawnEntities();
 		void SetStatus(EGameStatus newStatus);
+		const Entity* FindEntity(int id) const;
 
 		ObserverList m_observerList;
 		std::vector<std::string> m_levelPaths;
+		LevelLoader m_levelLoader;
+		EntityFactory m_entityFactory;
+
 		std::size_t m_levelIndex = 0;
+		std::unique_ptr<Level> m_level;
+		std::unique_ptr<Player> m_player;
+		std::vector<std::unique_ptr<Entity>> m_entities;
+		int m_nextEntityId = 1;
+
+		float m_unsimulatedTime = 0.f;
+		std::uint64_t m_stepCount = 0;
+
 		EGameStatus m_status = EGameStatus::Running;
 		int m_score = 0;
 		int m_coins = 0;
 		int m_lives = StartingLives;
+		EPlayerForm m_playerForm = EPlayerForm::Small;
 	};
 } // namespace valle
