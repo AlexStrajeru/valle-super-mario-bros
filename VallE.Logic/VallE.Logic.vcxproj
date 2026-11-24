@@ -63,7 +63,6 @@
     <ClInclude Include="include\VallE\IGameObserver.h" />
     <ClInclude Include="include\VallE\ILevel.h" />
     <ClInclude Include="include\VallE\IPlayer.h" />
-    <ClInclude Include="include\VallE\Version.h" />
     <ClInclude Include="src\Block.h" />
     <ClInclude Include="src\CollisionSystem.h" />
     <ClInclude Include="src\ECollisionSide.h" />
@@ -94,7 +93,6 @@
     <ClCompile Include="src\PhysicsSystem.cpp" />
     <ClCompile Include="src\Player.cpp" />
     <ClCompile Include="src\TileMap.cpp" />
-    <ClCompile Include="src\Version.cpp" />
   </ItemGroup>
 
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

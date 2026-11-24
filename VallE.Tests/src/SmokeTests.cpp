@@ -1,17 +1,8 @@
-// Teste de verificare a infrastructurii: confirma ca GoogleTest, GoogleMock si
-// legatura cu VallE.Logic functioneaza. Se inlocuiesc cu testele reale ale logicii.
+// Infrastructure check: GoogleMock can generate mocks. The link with VallE.Logic is covered by the logic tests
+// (the Version placeholder it used to check was removed with the real API).
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
-
-#include <string>
-
-#include "VallE/Version.h"
-
-TEST(InfrastructureSmokeTest, LogicLibraryIsLinked)
-{
-	EXPECT_EQ(std::string(valle::GetVersion()), "0.1.0");
-}
 
 namespace
 {

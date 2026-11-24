@@ -42,7 +42,12 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <!-- Testele pot verifica atat API-ul public (include/), cat si clasele interne (src/) -->
-      <AdditionalIncludeDirectories>$(ValleRepoRoot)VallE.Logic\include;$(ValleRepoRoot)VallE.Logic\src;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!--
+        VallE.UI\src is here only for the display math that has no SFML types (ViewportLayout, Camera):
+        those two .cpp files are compiled into the tests below, so the scaling rules are unit-tested too.
+        Nothing else from the UI may be included or compiled here.
+      -->
+      <AdditionalIncludeDirectories>$(ValleRepoRoot)VallE.Logic\include;$(ValleRepoRoot)VallE.Logic\src;$(ValleRepoRoot)VallE.UI\src;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -51,6 +56,7 @@
 
   <ItemGroup>
     <ClCompile Include="src\ApiInheritanceTests.cpp" />
+    <ClCompile Include="src\CameraTests.cpp" />
     <ClCompile Include="src\CollisionTests.cpp" />
     <ClCompile Include="src\GameTests.cpp" />
     <ClCompile Include="src\LevelParserTests.cpp" />
@@ -59,6 +65,9 @@
     <ClCompile Include="src\PlayerTests.cpp" />
     <ClCompile Include="src\SmokeTests.cpp" />
     <ClCompile Include="src\TileMapTests.cpp" />
+    <ClCompile Include="src\ViewportLayoutTests.cpp" />
+    <ClCompile Include="..\VallE.UI\src\Display\ViewportLayout.cpp" />
+    <ClCompile Include="..\VallE.UI\src\Rendering\Camera.cpp" />
   </ItemGroup>
 
   <ItemGroup>

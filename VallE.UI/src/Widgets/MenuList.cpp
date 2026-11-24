@@ -1,4 +1,4 @@
-#include "MenuList.h"
+#include "Widgets/MenuList.h"
 
 #include <cmath>
 #include <cstdint>
@@ -24,19 +24,18 @@ namespace
 
 	sf::Color Blend(sf::Color from, sf::Color to, float amount)
 	{
-		const auto mix = [amount](std::uint8_t fromChannel, std::uint8_t toChannel)
-		{
+		const auto mix = [amount](std::uint8_t fromChannel, std::uint8_t toChannel) {
 			const float fromValue = static_cast<float>(fromChannel);
 			return static_cast<std::uint8_t>(fromValue + (static_cast<float>(toChannel) - fromValue) * amount);
 		};
 		return {mix(from.r, to.r), mix(from.g, to.g), mix(from.b, to.b), mix(from.a, to.a)};
 	}
-}
+} // namespace
 
 MenuList::MenuList(const sf::Font& menuFont, std::vector<std::string> rowLabels, sf::Vector2f listTopLeft,
-	float listRowWidth)
-	: font(menuFont), labels(std::move(rowLabels)), values(labels.size()), hoverProgress(labels.size(), 0.f),
-	  topLeft(listTopLeft), rowWidth(listRowWidth), highlightTop(listTopLeft.y)
+                   float listRowWidth)
+    : font(menuFont), labels(std::move(rowLabels)), values(labels.size()), hoverProgress(labels.size(), 0.f),
+      topLeft(listTopLeft), rowWidth(listRowWidth), highlightTop(listTopLeft.y)
 {
 }
 
@@ -117,8 +116,8 @@ void MenuList::Draw(sf::RenderTarget& target) const
 		{
 			sf::Text value(font, values[index], CharacterSize);
 			const sf::FloatRect valueBounds = value.getLocalBounds();
-			value.setOrigin({valueBounds.position.x + valueBounds.size.x,
-				valueBounds.position.y + valueBounds.size.y / 2.f});
+			value.setOrigin(
+			    {valueBounds.position.x + valueBounds.size.x, valueBounds.position.y + valueBounds.size.y / 2.f});
 			value.setPosition({row.position.x + rowWidth - RowPadding, rowCenterY});
 			value.setFillColor(color);
 			target.draw(value);
