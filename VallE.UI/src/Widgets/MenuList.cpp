@@ -2,8 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdint>
 #include <utility>
+
+#include "Widgets/MenuCommon.h"
 
 namespace
 {
@@ -15,22 +16,6 @@ namespace
 	constexpr float HighlightSpeed = 16.f;
 	constexpr float HoverSpeed = 12.f;
 	const sf::Color IdleColor = sf::Color::White;
-	const sf::Color HoverColor(255, 206, 60);
-
-	// Frame-rate independent easing towards the target value.
-	float Approach(float current, float target, float speed, float deltaSeconds)
-	{
-		return current + (target - current) * (1.f - std::exp(-speed * deltaSeconds));
-	}
-
-	sf::Color Blend(sf::Color from, sf::Color to, float amount)
-	{
-		const auto mix = [amount](std::uint8_t fromChannel, std::uint8_t toChannel) {
-			const float fromValue = static_cast<float>(fromChannel);
-			return static_cast<std::uint8_t>(fromValue + (static_cast<float>(toChannel) - fromValue) * amount);
-		};
-		return {mix(from.r, to.r), mix(from.g, to.g), mix(from.b, to.b), mix(from.a, to.a)};
-	}
 } // namespace
 
 MenuList::MenuList(const sf::Font& menuFont, std::vector<std::string> rowLabels, sf::Vector2f listTopLeft,
@@ -95,7 +80,7 @@ void MenuList::Draw(sf::RenderTarget& target) const
 
 	sf::RectangleShape accent({6.f, RowHeight - 8.f});
 	accent.setPosition(highlight.getPosition());
-	accent.setFillColor(HoverColor);
+	accent.setFillColor(MenuHoverColor);
 	target.draw(accent);
 
 	for (std::size_t index = 0; index < labels.size(); ++index)
@@ -103,7 +88,7 @@ void MenuList::Draw(sf::RenderTarget& target) const
 		const float progress = hoverProgress[index];
 		const sf::FloatRect row = GetRowBounds(index);
 		const float rowCenterY = row.position.y + RowHeight / 2.f;
-		const sf::Color color = Blend(IdleColor, HoverColor, progress);
+		const sf::Color color = Blend(IdleColor, MenuHoverColor, progress);
 
 		sf::Text label(font, labels[index], CharacterSize);
 		const sf::FloatRect labelBounds = label.getLocalBounds();

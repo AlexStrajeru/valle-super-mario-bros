@@ -6,6 +6,7 @@
 
 #include "Sprites/PixelArt.h"
 #include "Sprites/PlayerFrames.h"
+#include "Sprites/UiIcons.h"
 
 TEST(PixelArtTest, TakesItsSizeFromTheRows)
 {
@@ -86,6 +87,23 @@ TEST(PlayerFramesTest, EveryFrameTouchesItsBottomRow)
 				isBottomRowUsed = isBottomRowUsed || !frame.IsTransparent(x, frame.GetHeight() - 1);
 			}
 			EXPECT_TRUE(isBottomRowUsed) << "frame " << index << " floats above the ground";
+		}
+	}
+}
+
+TEST(UiIconsTest, RightArrowUsesOnlyItsPaletteKeys)
+{
+	const PixelArt& arrow = UiIcons::RightArrow();
+
+	for (unsigned int y = 0; y < arrow.GetHeight(); ++y)
+	{
+		for (unsigned int x = 0; x < arrow.GetWidth(); ++x)
+		{
+			if (!arrow.IsTransparent(x, y))
+			{
+				EXPECT_NE(UiIcons::PaletteKeys.find(arrow.GetKey(x, y)), std::string_view::npos)
+				    << "unknown colour letter at column " << x << ", row " << y;
+			}
 		}
 	}
 }

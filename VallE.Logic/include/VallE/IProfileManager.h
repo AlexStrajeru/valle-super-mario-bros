@@ -46,6 +46,10 @@ namespace valle
 		// Keeps the score if it beats the active profile's best. Does nothing without an active profile.
 		virtual void RecordScore(int score) = 0;
 
+		// Remembers the character chosen on the active profile; negative values count as 0.
+		// Does nothing without an active profile.
+		virtual void SetActiveCharacter(int characterIndex) = 0;
+
 		// Writes the file, creating its folder. Throws std::runtime_error when it cannot be written; the previous
 		// file is then left as it was.
 		virtual void Save() const = 0;
