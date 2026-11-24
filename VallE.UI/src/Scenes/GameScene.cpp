@@ -67,6 +67,7 @@ void GameScene::Update(float deltaSeconds)
 	elapsedSeconds += deltaSeconds;
 	game->Update(deltaSeconds);
 	const valle::IEntity& player = game->GetPlayer().AsEntity();
+	playerAnimation.Update(game->GetPlayer().GetAction(), player.GetX(), deltaSeconds);
 	const valle::ILevel& level = game->GetLevel();
 	camera.Follow(player.GetX() + player.GetWidth() / 2.f, static_cast<float>(level.GetWidth()),
 	              static_cast<float>(level.GetHeight()), context.display.GetLayout());
@@ -211,7 +212,7 @@ void GameScene::DrawWorld(sf::RenderTarget& target)
 		{
 			continue;
 		}
-		entityRenderer.Draw(target, *entity, *tileAtlas);
+		entityRenderer.Draw(target, *entity, *tileAtlas, game->GetPlayer().GetForm(), playerAnimation.GetFrame());
 	}
 }
 

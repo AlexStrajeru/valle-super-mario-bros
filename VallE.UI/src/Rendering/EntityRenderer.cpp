@@ -1,9 +1,9 @@
 #include "Rendering/EntityRenderer.h"
 
+#include "Sprites/PlayerFrames.h"
+
 namespace
 {
-	const sf::Color PlayerColor(216, 40, 0);
-	const sf::Color PlayerVisorColor(252, 188, 176);
 	const sf::Color QuestionBlockColor(248, 184, 0);
 	const sf::Color UsedBlockColor(136, 76, 36);
 	const sf::Color BlockDetailColor(120, 60, 0);
@@ -22,14 +22,20 @@ namespace
 		return box;
 	}
 
-	void DrawPlayer(sf::RenderTarget& target, const valle::IEntity& player, sf::Vector2f position, sf::Vector2f size)
+	void DrawPlayer(sf::RenderTarget& target, const valle::IEntity& player, const SpriteAtlas& spriteAtlas,
+	                valle::EPlayerForm form, std::size_t frame)
 	{
-		target.draw(MakeBox(position, size, PlayerColor));
-		// A visor on the side the player faces, so direction changes are visible.
-		const sf::Vector2f visorSize(size.x * 0.45f, size.y * 0.25f);
-		const float visorX =
-		    player.GetFacing() == valle::EDirection::Right ? position.x + size.x - visorSize.x : position.x;
-		target.draw(MakeBox({visorX, position.y + size.y * 0.2f}, visorSize, PlayerVisorColor));
+		// shortcut: always the first character (RED); the character select chooses it later.
+		const sf::IntRect frameRect = spriteAtlas.GetPlayerRect(0, form, frame);
+		sf::Sprite sprite(spriteAtlas.GetTexture(), frameRect);
+		// Feet on the bottom-centre of the hitbox, which is narrower and a little shorter than the frame.
+		sprite.setOrigin({static_cast<float>(frameRect.size.x) / 2.f, static_cast<float>(frameRect.size.y)});
+		sprite.setPosition({player.GetX() + player.GetWidth() / 2.f, player.GetY() + player.GetHeight()});
+		// One tile is PixelsPerTile art pixels; a negative X scale mirrors the right-facing frame.
+		const float scale = 1.f / static_cast<float>(PlayerFrames::PixelsPerTile);
+		const float facing = player.GetFacing() == valle::EDirection::Left ? -1.f : 1.f;
+		sprite.setScale({facing * scale, scale});
+		target.draw(sprite);
 	}
 
 	void DrawQuestionBlock(sf::RenderTarget& target, const valle::IEntity& block, sf::Vector2f position,
@@ -75,7 +81,8 @@ namespace
 	}
 } // namespace
 
-void EntityRenderer::Draw(sf::RenderTarget& target, const valle::IEntity& entity, const TileAtlas& tileAtlas) const
+void EntityRenderer::Draw(sf::RenderTarget& target, const valle::IEntity& entity, const TileAtlas& tileAtlas,
+                          valle::EPlayerForm playerForm, std::size_t playerFrame) const
 {
 	const sf::Vector2f position(entity.GetX(), entity.GetY());
 	const sf::Vector2f size(entity.GetWidth(), entity.GetHeight());
@@ -83,7 +90,7 @@ void EntityRenderer::Draw(sf::RenderTarget& target, const valle::IEntity& entity
 	switch (entity.GetType())
 	{
 	case valle::EEntityType::Player:
-		DrawPlayer(target, entity, position, size);
+		DrawPlayer(target, entity, m_spriteAtlas, playerForm, playerFrame);
 		break;
 	case valle::EEntityType::BrickBlock:
 		DrawTileArt(target, tileAtlas, ETileArt::Brick, position);

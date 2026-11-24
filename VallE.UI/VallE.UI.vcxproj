@@ -82,6 +82,13 @@
     <ClCompile Include="src\Scenes\ProfilesScene.cpp" />
     <ClCompile Include="src\Scenes\SceneManager.cpp" />
     <ClCompile Include="src\Scenes\SettingsScene.cpp" />
+    <ClCompile Include="src\Sprites\AnimationClip.cpp" />
+    <ClCompile Include="src\Sprites\Animator.cpp" />
+    <ClCompile Include="src\Sprites\CharacterSkins.cpp" />
+    <ClCompile Include="src\Sprites\PixelArt.cpp" />
+    <ClCompile Include="src\Sprites\PlayerAnimation.cpp" />
+    <ClCompile Include="src\Sprites\PlayerFrames.cpp" />
+    <ClCompile Include="src\Sprites\SpriteAtlas.cpp" />
     <ClCompile Include="src\Tiles\TileAtlas.cpp" />
     <ClCompile Include="src\Tiles\TileCanvas.cpp" />
     <ClCompile Include="src\Tiles\TileGenerators.cpp" />
@@ -118,6 +125,13 @@
     <ClInclude Include="src\Scenes\SceneContext.h" />
     <ClInclude Include="src\Scenes\SceneManager.h" />
     <ClInclude Include="src\Scenes\SettingsScene.h" />
+    <ClInclude Include="src\Sprites\AnimationClip.h" />
+    <ClInclude Include="src\Sprites\Animator.h" />
+    <ClInclude Include="src\Sprites\CharacterSkins.h" />
+    <ClInclude Include="src\Sprites\PixelArt.h" />
+    <ClInclude Include="src\Sprites\PlayerAnimation.h" />
+    <ClInclude Include="src\Sprites\PlayerFrames.h" />
+    <ClInclude Include="src\Sprites\SpriteAtlas.h" />
     <ClInclude Include="src\Widgets\Label.h" />
     <ClInclude Include="src\Widgets\MenuCommon.h" />
     <ClInclude Include="src\Widgets\MenuList.h" />

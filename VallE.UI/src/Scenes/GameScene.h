@@ -12,6 +12,7 @@
 #include "Rendering/HudObserver.h"
 #include "Scenes/IScene.h"
 #include "Scenes/SceneContext.h"
+#include "Sprites/PlayerAnimation.h"
 #include "Tiles/TileAtlas.h"
 #include "Tiles/TileMapRenderer.h"
 #include "VallE/IGame.h"
@@ -56,6 +57,7 @@ private:
 	std::unique_ptr<valle::IGame> game;
 	Camera camera;
 	EntityRenderer entityRenderer;
+	PlayerAnimation playerAnimation;
 	// Generated at the on-screen tile size; rebuilt when that size changes (resize, fullscreen).
 	std::unique_ptr<TileAtlas> tileAtlas;
 	std::optional<TileMapRenderer> tileMap;
