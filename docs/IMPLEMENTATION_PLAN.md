@@ -63,7 +63,7 @@ State after `feature/phase-1-2-foundations` (24 Nov 2026):
 | Phase 3 Target tier | `Enemy` base (shared by `Goomba` and `Koopa`: knock-out, turning away from each other), `Koopa` (shell, kick, sliding shell knocks out enemies, wakes up), `PowerUp` base (rising out of the block; the Fire Flower is a plain `PowerUp`), `Mushroom`, `Fireball` (Fire form, at most two at once), level timer (`IGame::GetRemainingTime`, `IGameObserver::OnTimeChanged`, death at zero, time bonus), entity-entity collisions, a bumped block knocks out the enemy on it, the player hitbox grows only when there is room and is small while crouching, stomps before landing double their points (`IGameContext::ReportEnemyStomped`), `IGameObserver::OnLevelStarted` (the music starts again after a death). UI: `EffectsObserver` (floating score numbers, brick debris, fireball sparks), time on the HUD, placeholder shapes for Koopa, Fire Flower, fireballs and the Fire form. A Koopa and a Fire Flower block (`F`) in 1-1. |
 | Tests | 178 tests: the above plus entity rules (`EntityTests`), game-level scenarios (stomp, death pause, coin, mushroom, brick) and saved data (`SaveDataTests`: key-value file, preferences, profiles, level catalog). |
 | Class diagram | v1 in `diagrams/`; **v2 not drawn yet**: the classes above must be added in Visual Paradigm (section 10). |
-| Use Case diagram | **Missing.** Specified in [section 3](#3-use-cases); to be drawn in Visual Paradigm. |
+| Use Case diagram | Drawn in `diagrams/` ("Use Case Diagram - Vall-E") from [section 3](#3-use-cases), checked against the code. |
 | Team | Roles R1–R4 not assigned yet ([section 11](#11-team-structure)); decisions D1–D8 applied as recommended, to be confirmed ([section 15](#15-open-decisions)). |
 
 The two risks noted in v1 are resolved: the menus now share one UI foundation (`SceneManager`, `UiCanvas`, widgets), and the window size comes from the desktop mode instead of a hardcoded 1920×1080, with the toggle in `DisplayManager`.
@@ -72,7 +72,7 @@ The two risks noted in v1 are resolved: the menus now share one UI foundation (`
 
 ## 3. Use cases
 
-There is a single actor: the **Player**. The diagram below is the specification for the UML Use Case diagram that will be drawn in Visual Paradigm and exported to `diagrams/`.
+There is a single actor: the **Player**. The diagram below is the specification of the UML Use Case diagram in `diagrams/` ("Use Case Diagram - Vall-E"). Checked against the code: UC-09 (FPS counter) and UC-22 (crouch) were added because the game has them; UC-30 is implemented as the character selector on the main menu; UC-31 and UC-32 are still planned and drawn grey.
 
 ```mermaid
 flowchart LR
@@ -90,6 +90,8 @@ flowchart LR
             uc06(["UC-06 Adjust volume"])
             uc07(["UC-07 Rebind keys"])
             uc08(["UC-08 Quit game"])
+            uc09(["UC-09 Show FPS counter"])
+            uc30(["UC-30 Choose character"])
         end
 
         subgraph gameplay["Gameplay"]
@@ -105,10 +107,10 @@ flowchart LR
             uc19(["UC-19 Pause and resume"])
             uc20(["UC-20 Complete level"])
             uc21(["UC-21 Retry after losing"])
+            uc22(["UC-22 Crouch"])
         end
 
         subgraph planned["Planned extensions"]
-            uc30(["UC-30 Choose costume"])
             uc31(["UC-31 Edit level"])
             uc32(["UC-32 Play custom level"])
         end
@@ -129,10 +131,12 @@ flowchart LR
     uc05 -. "extend" .-> uc04
     uc06 -. "extend" .-> uc04
     uc07 -. "extend" .-> uc04
+    uc09 -. "extend" .-> uc04
     uc10 -. "include" .-> uc11
     uc12 -. "extend" .-> uc11
     uc13 -. "extend" .-> uc11
     uc14 -. "extend" .-> uc11
+    uc22 -. "extend" .-> uc11
     uc15 -. "extend" .-> uc10
     uc16 -. "extend" .-> uc10
     uc17 -. "extend" .-> uc10
@@ -159,6 +163,7 @@ Every use case must have an entry point in the Logic API (a command) or be purel
 | UC-06 | Adjust volume | – (UI only) | – | Settings |
 | UC-07 | Rebind keys | – (UI only, stored via `IPreferences`) | – | Settings |
 | UC-08 | Quit game | – (UI only) | – | Main menu |
+| UC-09 | Show FPS counter | – (UI only, stored via `IPreferences`) | – | Settings |
 | UC-10 | Play level | `IGame::Update(deltaTime)` | all gameplay events | Game |
 | UC-11 | Move character | `PressAction` / `ReleaseAction(MoveLeft, MoveRight)` | – (position is polled) | Game |
 | UC-12 | Jump | `PressAction(Jump)` | `OnPlayerJumped` | Game |
@@ -171,7 +176,8 @@ Every use case must have an entry point in the Logic API (a command) or be purel
 | UC-19 | Pause and resume | `PressAction(Pause)` | `OnStatusChanged(Paused / Running)` | Pause overlay |
 | UC-20 | Complete level | – (reaching the flagpole); then `IGame::StartNextLevel()` if `HasNextLevel()` (score, coins, lives and form carry over) | `OnStatusChanged(LevelCompleted)`, then `OnStatusChanged(Running)` | Level complete |
 | UC-21 | Retry after losing | `IGame::Restart()` (new run from the first level, counters reset) | `OnPlayerDied`, `OnStatusChanged(GameOver)` | Game over |
-| UC-30 | Choose costume | profile stores the selected costume id | – | Costume select |
+| UC-22 | Crouch | `PressAction` / `ReleaseAction(Crouch)` | – (action and hitbox are polled) | Game |
+| UC-30 | Choose character | `IProfileManager::SetActiveCharacter` (the active profile keeps the index) | – | Main menu (character selector) |
 | UC-31 | Edit level | `ILevelEditor` | – | Level editor |
 | UC-32 | Play custom level | `IGame::Produce({customLevelPath})` | as UC-10 | Level editor, Game |
 
