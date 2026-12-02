@@ -61,7 +61,7 @@ State after `feature/phase-1-2-foundations` (24 Nov 2026):
 | Phase 3 gameplay | `Goomba`, `Coin`, `Mushroom`, block contents (`Block::OnBumped`: coin, mushroom, brick breaking when Big), Big form, stomp vs side hit, damage and 2 s invincibility, death pause in Logic, scoring (`Points`), entity spawn and removal events. UI: `HudObserver` (score, coins, lives), placeholder shapes for the new entities, invincibility blink. |
 | Phase 3 menus and saved data | API `IPreferences`, `IProfileManager` / `IProfile`, `ILevelCatalog`, `IGame::GetLevelIndex`; Logic `KeyValueFile` (versioned, atomic save), `Preferences`, `ProfileManager`, `Profile`, `LevelCatalog`. UI: main menu (Start Game, Select Level, Profiles, Options, About, Quit), `MenuPageScene` base for `SettingsScene` (volumes, fullscreen, FPS counter), `ControlsScene` (rebinding), `ProfilesScene`, `LevelSelectScene`, `AboutScene`; synthesized audio (`SoundSynthesizer`, `AudioPlayer`, `AudioObserver`); FPS counter. Data in `%APPDATA%\VallE\preferences.txt` and `profiles.txt`. |
 | Phase 3 Target tier | `Enemy` base (shared by `Goomba` and `Koopa`: knock-out, turning away from each other), `Koopa` (shell, kick, sliding shell knocks out enemies, wakes up), `PowerUp` base (rising out of the block; the Fire Flower is a plain `PowerUp`), `Mushroom`, `Fireball` (Fire form, at most two at once), level timer (`IGame::GetRemainingTime`, `IGameObserver::OnTimeChanged`, death at zero, time bonus), entity-entity collisions, a bumped block knocks out the enemy on it, the player hitbox grows only when there is room and is small while crouching, stomps before landing double their points (`IGameContext::ReportEnemyStomped`), `IGameObserver::OnLevelStarted` (the music starts again after a death). UI: `EffectsObserver` (floating score numbers, brick debris, fireball sparks), time on the HUD, placeholder shapes for Koopa, Fire Flower, fireballs and the Fire form. A Koopa and a Fire Flower block (`F`) in 1-1. |
-| Tests | 178 tests: the above plus entity rules (`EntityTests`), game-level scenarios (stomp, death pause, coin, mushroom, brick) and saved data (`SaveDataTests`: key-value file, preferences, profiles, level catalog). |
+| Tests | 209 tests in 23 suites (2 Dec): the above plus entity rules (`EntityTests`), game-level scenarios (stomp, death pause, coin, mushroom, brick) and saved data (`SaveDataTests`: key-value file, preferences, profiles, level catalog), and the window-free UI classes (`ViewportLayoutTests`, `CameraTests`, `AnimationTests`, `PixelArtTests`). |
 | Class diagram | v1 in `diagrams/`; **v2 not drawn yet**: the classes above must be added in Visual Paradigm (section 10). |
 | Use Case diagram | Drawn in `diagrams/` ("Use Case Diagram - Vall-E") from [section 3](#3-use-cases), checked against the code. |
 | Team | Roles R1–R4 not assigned yet ([section 11](#11-team-structure)); decisions D1–D8 applied as recommended, to be confirmed ([section 15](#15-open-decisions)). |
@@ -189,11 +189,13 @@ Every use case must have an entry point in the Logic API (a command) or be purel
 
 ### 4.1 Projects and dependency rules
 
-Unchanged from the README:
+As in the README:
 
 ```
 VallE.UI    -> VallE.Logic (public include/ only)
 VallE.Tests -> VallE.Logic (include/ and src/)
+VallE.Tests -> VallE.UI    (src/: only the window-free classes ViewportLayout, Camera, AnimationClip, Animator,
+                            PixelArt, PlayerAnimation, PlayerFrames, UiIcons, compiled into the tests)
 VallE.Logic -> nothing
 ```
 
