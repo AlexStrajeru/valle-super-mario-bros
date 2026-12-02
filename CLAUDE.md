@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Super Mario Bros game: a 3rd-year university Software Engineering project (team Vall-E) that emphasizes OOP design, design patterns and clean architecture. Stack: C++20, SFML 3.1.0 (UI), GoogleTest + GoogleMock 1.18.0 (tests), vcpkg manifest mode, MSBuild. Windows-only, Visual Studio 2022 (17.6+) or 2026. The original README was in Romanian; build-file comments still are.
 
-The codebase is a skeleton: `VallE/Version.h` and `Version.cpp` are placeholders to be replaced by the real API (interfaces + enums). The diagrams in `diagrams/` (Visual Paradigm `.vpp`, class diagram PDF) are the design source of truth; update them when the structure changes.
+The game is playable: menus, profiles, settings, one level (`VallE.UI/assets/levels/1-1.txt`), Goomba, Koopa, power-ups, fireballs, procedural tiles, sprites and synthesized audio. `docs/IMPLEMENTATION_PLAN.md` tracks what is done and what is still open. The diagrams in `diagrams/` (Visual Paradigm `.vpp`, class diagram PDF) are the design source of truth; update them when the structure changes.
 
 ## Build and test
 
@@ -31,13 +31,14 @@ Three projects with build-enforced dependency rules:
 ```
 VallE.UI    -> VallE.Logic  (include/ only, i.e. public API)
 VallE.Tests -> VallE.Logic  (include/ AND src/, so tests can reach internals)
+VallE.Tests -> VallE.UI     (src/, only the window-free UI classes compiled into the tests)
 VallE.Logic -> nothing
 ```
 
 - **VallE.Logic** (static lib): all game logic, no graphics or SFML. `include/VallE/` is the public API: **only interfaces and enums**. `src/` is the internal implementation. vcpkg is disabled for this project, so `#include <SFML/...>` fails to compile; keep it that way.
 - **VallE.UI**: SFML executable for rendering, input and sound only, **no game logic**. Sees only `VallE.Logic/include`.
 - Logic notifies the UI through the **Observer** pattern: observer interfaces (e.g. `IGameObserver`) are defined in the Logic API and implemented in the UI.
-- **VallE.Tests**: `main.cpp` calls `InitGoogleMock` (also initializes GoogleTest). Mock Logic interfaces with GoogleMock. Add or update tests for any logic you change.
+- **VallE.Tests**: `main.cpp` calls `InitGoogleMock` (also initializes GoogleTest). Mock Logic interfaces with GoogleMock. Add or update tests for any logic you change. It also compiles the UI files that need no window (`ViewportLayout`, `Camera`, `AnimationClip`, `Animator`, `PixelArt`, `PlayerAnimation`, `PlayerFrames`, `UiIcons`, listed in `VallE.Tests.vcxproj`); keep them free of `sf::RenderWindow` so they stay testable.
 
 New `.cpp`/`.h` files must be added to the project's `.vcxproj` (files are listed explicitly, no globbing).
 

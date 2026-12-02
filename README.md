@@ -45,11 +45,13 @@ Dependency rules (enforced by the build):
 ```
 VallE.UI    -> VallE.Logic (public include/ only)
 VallE.Tests -> VallE.Logic (include/ and src/)
+VallE.Tests -> VallE.UI    (src/: only the UI classes that are pure math, see below)
 VallE.Logic -> nothing
 ```
 
 - `VallE.Logic` has vcpkg disabled, so any `#include <SFML/...>` there fails to compile.
 - `VallE.UI` only sees the public API, never the internal classes.
+- `VallE.Tests` also compiles a few UI files that need no window (`ViewportLayout`, `Camera`, `AnimationClip`, `Animator`, `PixelArt`, `PlayerAnimation`, `PlayerFrames`, `UiIcons`), so the scaling, camera and animation rules are unit-tested too.
 - The logic talks back to the UI through the **Observer** pattern (interfaces defined in the API, implemented in the UI).
 
 ## Dependencies
