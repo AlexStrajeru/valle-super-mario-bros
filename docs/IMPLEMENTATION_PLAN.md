@@ -62,7 +62,7 @@ State after `feature/phase-1-2-foundations` (24 Nov 2026):
 | Phase 3 menus and saved data | API `IPreferences`, `IProfileManager` / `IProfile`, `ILevelCatalog`, `IGame::GetLevelIndex`; Logic `KeyValueFile` (versioned, atomic save), `Preferences`, `ProfileManager`, `Profile`, `LevelCatalog`. UI: main menu (Start Game, Select Level, Profiles, Options, About, Quit), `MenuPageScene` base for `SettingsScene` (volumes, fullscreen, FPS counter), `ControlsScene` (rebinding), `ProfilesScene`, `LevelSelectScene`, `AboutScene`; synthesized audio (`SoundSynthesizer`, `AudioPlayer`, `AudioObserver`); FPS counter. Data in `%APPDATA%\VallE\preferences.txt` and `profiles.txt`. |
 | Phase 3 Target tier | `Enemy` base (shared by `Goomba` and `Koopa`: knock-out, turning away from each other), `Koopa` (shell, kick, sliding shell knocks out enemies, wakes up), `PowerUp` base (rising out of the block; the Fire Flower is a plain `PowerUp`), `Mushroom`, `Fireball` (Fire form, at most two at once), level timer (`IGame::GetRemainingTime`, `IGameObserver::OnTimeChanged`, death at zero, time bonus), entity-entity collisions, a bumped block knocks out the enemy on it, the player hitbox grows only when there is room and is small while crouching, stomps before landing double their points (`IGameContext::ReportEnemyStomped`), `IGameObserver::OnLevelStarted` (the music starts again after a death). UI: `EffectsObserver` (floating score numbers, brick debris, fireball sparks), time on the HUD, placeholder shapes for Koopa, Fire Flower, fireballs and the Fire form. A Koopa and a Fire Flower block (`F`) in 1-1. |
 | Tests | 211 tests in 23 suites (4 Dec): the above plus entity rules (`EntityTests`), game-level scenarios (stomp, death pause, coin, mushroom, brick) and saved data (`SaveDataTests`: key-value file, preferences, profiles, level catalog), and the window-free UI classes (`ViewportLayoutTests`, `CameraTests`, `AnimationTests`, `PixelArtTests`). |
-| Class diagram | v1 in `diagrams/`; **v2 not drawn yet**: the classes above must be added in Visual Paradigm (section 10). |
+| Class diagram | v2 in `diagrams/` (2 Dec, split into 5 diagrams on 4 Dec), redrawn from the code: every class, interface and enum of the API, the Logic internals, the UI and the tests, with their relationships. API and Logic show every member; the UI shows the key operations. Interface operations appear only on the interface, and fields drawn as association ends are not repeated as attributes. Filled boxes are the public API (blue interfaces, green enums); interfaces and enums outside it have only a coloured border. One overview (packages and main classes) plus 4 detailed diagrams: API, Logic and Tests, UI Application and Scenes, UI Rendering and Audio; each exported to its own PDF. |
 | Use Case diagram | Drawn in `diagrams/` ("Use Case Diagram - Vall-E") from [section 3](#3-use-cases), checked against the code. |
 | Team | Roles R1–R4 not assigned yet ([section 11](#11-team-structure)); decisions D1–D8 applied as recommended, to be confirmed ([section 15](#15-open-decisions)). |
 
@@ -181,7 +181,7 @@ Every use case must have an entry point in the Logic API (a command) or be purel
 | UC-31 | Edit level | `ILevelEditor` | – | Level editor |
 | UC-32 | Play custom level | `IGame::Produce({customLevelPath})` | as UC-10 | Level editor, Game |
 
-`IProfileManager`, `ILevelCatalog`, `IPreferences` and `ILevelEditor` do not exist in the class diagram yet; see [section 10](#10-class-diagram-changes-this-plan-requires).
+Of these, only the planned `ILevelEditor` is not in the class diagram yet; see [section 10](#10-class-diagram-changes-this-plan-requires).
 
 ---
 
@@ -514,6 +514,10 @@ Profiles and preferences are stored under `%APPDATA%\VallE\`, never in the repos
 ## 10. Class diagram changes this plan requires
 
 The current diagram is a good base. These are the additions and changes implied by sections 3 to 9, to be reviewed and applied to the `.vpp` in Phase 1. Everything in the API stays an interface or an enum.
+
+**2 Dec, class diagram v2:** everything listed below that exists in the code is now drawn, so the "still to be drawn" notes are done. Classes from the v1 diagram that the code does not have were removed: `PlayerState` and its subclasses, `Item`, `BrickBlock`, `QuestionBlock`, `FireFlower`, `Renderer`, and the `PhysicsTests` and `LevelTests` suites. Still planned and not drawn: `ILevelEditor`, `LevelSerializer`, `SkinRegistry`, `ParticleSystem`.
+
+**4 Dec, split into 5 diagrams:** one diagram with all 128 classes had too many crossing lines to read, so the `.vpp` now holds an overview (`Class Diagram - Vall-E`, packages and main classes) and 4 detailed diagrams (`- 1 API`, `- 2 Logic and Tests`, `- 3 UI Application and Scenes`, `- 4 UI Rendering and Audio`). Every class has one home diagram where its members are shown; other diagrams show it as a name-only box inside its package frame when they need it for a relationship. Each relationship is drawn once across the 4 detailed diagrams; the overview repeats the main ones. Lines are orthogonal.
 
 **24 Nov, Phase 3 menus:** new API `IPreferences`, `IProfileManager`, `IProfile`, `ILevelCatalog`, `IGame::GetLevelIndex`; Logic `KeyValueFile`, `Preferences`, `ProfileManager`, `Profile`, `LevelCatalog`; UI `MenuPageScene`, `ControlsScene`, `ProfilesScene`, `LevelSelectScene`, `AboutScene`, `ScopedGameObserver`, `AudioPlayer`, `AudioObserver`, `SoundSynthesizer`. All still to be drawn in the `.vpp`.
 
