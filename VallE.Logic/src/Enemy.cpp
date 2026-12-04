@@ -1,9 +1,9 @@
 #include "Enemy.h"
 
-#include <algorithm>
 #include <cmath>
 
 #include "PhysicsConfig.h"
+#include "PhysicsSystem.h"
 #include "Points.h"
 
 namespace valle
@@ -64,10 +64,15 @@ namespace valle
 		}
 		// No tile collisions: it falls through the ground; Game removes it once it is below the level.
 		PhysicsBody& body = GetBody();
-		body.velocityY =
-		    std::min(body.velocityY + PhysicsConfig::FallingGravity * duration, PhysicsConfig::TerminalFallSpeed);
+		PhysicsSystem::ApplyGravity(body, PhysicsConfig::FallingGravity, duration);
 		body.y += body.velocityY * duration;
 		return true;
+	}
+
+	void Enemy::StartWalkingLeft()
+	{
+		GetBody().velocityX = -PhysicsConfig::EnemyWalkSpeed;
+		SetFacing(EDirection::Left);
 	}
 
 	void Enemy::OnEnemyContact(Enemy& other, IGameContext& /*context*/)

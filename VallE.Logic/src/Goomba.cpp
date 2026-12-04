@@ -7,8 +7,7 @@ namespace valle
 	Goomba::Goomba(int id, TileCell cell)
 	    : Enemy(id, EEntityType::Goomba, MakeBodyInCell(cell, PhysicsConfig::EnemySize, PhysicsConfig::EnemySize))
 	{
-		GetBody().velocityX = -PhysicsConfig::EnemyWalkSpeed;
-		SetFacing(EDirection::Left);
+		StartWalkingLeft();
 	}
 
 	void Goomba::Update(float duration, IGameContext& context)

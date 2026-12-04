@@ -135,7 +135,7 @@ namespace valle
 
 	void ProfileManager::RecordLevelCompleted(int levelIndex)
 	{
-		if (Profile* profile = GetActiveProfile())
+		if (Profile* profile = FindActiveProfile())
 		{
 			profile->UnlockLevels(levelIndex + 2);
 		}
@@ -143,7 +143,7 @@ namespace valle
 
 	void ProfileManager::RecordScore(int score)
 	{
-		if (Profile* profile = GetActiveProfile())
+		if (Profile* profile = FindActiveProfile())
 		{
 			profile->RecordScore(score);
 		}
@@ -151,7 +151,7 @@ namespace valle
 
 	void ProfileManager::SetActiveCharacter(int characterIndex)
 	{
-		if (Profile* profile = GetActiveProfile())
+		if (Profile* profile = FindActiveProfile())
 		{
 			profile->SetCharacterIndex(characterIndex);
 		}
@@ -179,7 +179,12 @@ namespace valle
 		    m_profiles, [&name](const Profile& profile) { return EqualsIgnoringCase(profile.GetName(), name); });
 	}
 
-	Profile* ProfileManager::GetActiveProfile()
+	const IProfile* ProfileManager::GetActiveProfile() const
+	{
+		return m_activeIndex ? &m_profiles[*m_activeIndex] : nullptr;
+	}
+
+	Profile* ProfileManager::FindActiveProfile()
 	{
 		return m_activeIndex ? &m_profiles[*m_activeIndex] : nullptr;
 	}

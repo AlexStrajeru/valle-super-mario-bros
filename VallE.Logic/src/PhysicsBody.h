@@ -29,5 +29,14 @@ namespace valle
 		{
 			return x + width / 2.f;
 		}
+
+		// The same body with another height and its bottom edge where it was (feet stay on the ground).
+		PhysicsBody WithHeight(float newHeight) const
+		{
+			PhysicsBody resized = *this;
+			resized.y = GetBottom() - newHeight;
+			resized.height = newHeight;
+			return resized;
+		}
 	};
 } // namespace valle

@@ -382,6 +382,14 @@ namespace
 		game.ReleaseAction(EInputAction::Jump);
 		return highestTop;
 	}
+
+	// Jumps into the mushroom block of MakeMushroomGame and waits until the mushroom has come back to the player.
+	void CollectTheMushroom(valle::Game& game)
+	{
+		RunFor(game, 0.1f);
+		JumpAndMeasureTop(game);
+		RunFor(game, 3.f);
+	}
 } // namespace
 
 TEST(GameTest, StompingAGoombaScoresAndRemovesIt)
@@ -488,9 +496,7 @@ TEST(GameTest, AMushroomFromABlockMakesThePlayerBig)
 TEST(GameTest, ABigPlayerBreaksABrickAndCanJumpThroughItsCell)
 {
 	valle::Game game = MakeMushroomGame();
-	RunFor(game, 0.1f);
-	JumpAndMeasureTop(game);
-	RunFor(game, 3.f);
+	CollectTheMushroom(game);
 	ASSERT_EQ(game.GetPlayer().GetForm(), valle::EPlayerForm::Big);
 	// Walk to the left edge, under the brick on column 0.
 	game.PressAction(EInputAction::MoveLeft);
@@ -514,9 +520,7 @@ TEST(GameTest, ABigPlayerBreaksABrickAndCanJumpThroughItsCell)
 TEST(GameTest, LosingALifeTakesAwayThePowerUp)
 {
 	valle::Game game = MakeMushroomGame();
-	RunFor(game, 0.1f);
-	JumpAndMeasureTop(game);
-	RunFor(game, 3.f);
+	CollectTheMushroom(game);
 	ASSERT_EQ(game.GetPlayer().GetForm(), valle::EPlayerForm::Big);
 
 	game.LoseLife();

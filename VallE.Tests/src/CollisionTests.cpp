@@ -20,10 +20,7 @@ namespace
 		return body;
 	}
 
-	valle::TileMap MakeTiles(const std::vector<std::string>& bottomRows)
-	{
-		return testlevels::MakeLevel(bottomRows).GetTileMap();
-	}
+	using testlevels::MakeTiles;
 
 	// Ground on rows 13 and 14; the player start and goal are required by the parser only.
 	const std::vector<std::string> Floor = {"M" + std::string(38, '.') + "|", std::string(40, '#'),
@@ -169,4 +166,17 @@ TEST(CollisionTest, TouchingTheFlagpoleIsReported)
 
 	EXPECT_TRUE(result.touchedFlagPole);
 	EXPECT_TRUE(result.hitWall);
+}
+
+TEST(CollisionTest, ResizingABodyKeepsItsFeetWhereTheyWere)
+{
+	const valle::PhysicsBody small = MakeBody(3.f, 12.f, 1.f, -2.f);
+
+	const valle::PhysicsBody big = small.WithHeight(1.75f);
+
+	EXPECT_FLOAT_EQ(big.height, 1.75f);
+	EXPECT_FLOAT_EQ(big.GetBottom(), small.GetBottom());
+	EXPECT_FLOAT_EQ(big.x, small.x);
+	EXPECT_FLOAT_EQ(big.velocityX, small.velocityX);
+	EXPECT_FLOAT_EQ(big.velocityY, small.velocityY);
 }

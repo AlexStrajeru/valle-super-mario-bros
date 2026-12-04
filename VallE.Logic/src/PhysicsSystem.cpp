@@ -8,7 +8,12 @@ namespace valle
 {
 	TileCollisionResult PhysicsSystem::Step(PhysicsBody& body, float gravity, float duration, const TileMap& tileMap)
 	{
-		body.velocityY = std::min(body.velocityY + gravity * duration, PhysicsConfig::TerminalFallSpeed);
+		ApplyGravity(body, gravity, duration);
 		return CollisionSystem::MoveAndCollide(body, duration, tileMap);
+	}
+
+	void PhysicsSystem::ApplyGravity(PhysicsBody& body, float gravity, float duration)
+	{
+		body.velocityY = std::min(body.velocityY + gravity * duration, PhysicsConfig::TerminalFallSpeed);
 	}
 } // namespace valle

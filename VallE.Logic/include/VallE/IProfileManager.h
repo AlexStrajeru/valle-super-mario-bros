@@ -31,6 +31,8 @@ namespace valle
 		// The reference stays valid until the next CreateProfile or DeleteProfile.
 		virtual const IProfile& GetProfile(std::size_t index) const = 0;
 		virtual std::optional<std::size_t> GetActiveProfileIndex() const = 0;
+		// The active profile, or nullptr when there is none. Valid until the next CreateProfile or DeleteProfile.
+		virtual const IProfile* GetActiveProfile() const = 0;
 
 		// Adds a profile and makes it active; returns its index. Throws std::invalid_argument for an invalid name,
 		// a name already taken (ignoring case) or when MaxProfileCount profiles exist.

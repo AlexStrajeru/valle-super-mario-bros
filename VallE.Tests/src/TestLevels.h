@@ -36,6 +36,12 @@ namespace testlevels
 		return valle::LevelParser::Parse(MakeLevelText(bottomRows, width));
 	}
 
+	// Only the collision grid of such a level, for tests that move bodies or entities without a Game.
+	inline valle::TileMap MakeTiles(const std::vector<std::string>& bottomRows, int width = DefaultWidth)
+	{
+		return MakeLevel(bottomRows, width).GetTileMap();
+	}
+
 	// The player starts on column 2 of row 12, on two rows of ground; the flagpole is far to the right.
 	inline std::vector<std::string> FlatGround()
 	{

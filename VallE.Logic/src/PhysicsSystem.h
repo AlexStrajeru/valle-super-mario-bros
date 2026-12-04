@@ -13,5 +13,7 @@ namespace valle
 	{
 	public:
 		static TileCollisionResult Step(PhysicsBody& body, float gravity, float duration, const TileMap& tileMap);
+		// The velocity half of Step: gravity for one step, clamped to the terminal fall speed.
+		static void ApplyGravity(PhysicsBody& body, float gravity, float duration);
 	};
 } // namespace valle

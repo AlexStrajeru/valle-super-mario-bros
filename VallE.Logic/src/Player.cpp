@@ -222,13 +222,10 @@ namespace valle
 		{
 			return;
 		}
-		PhysicsBody resized = body;
-		resized.height = targetHeight;
-		resized.y = body.GetBottom() - targetHeight;
+		const PhysicsBody resized = body.WithHeight(targetHeight);
 		if (targetHeight < body.height || CollisionSystem::IsAreaFree(resized, tileMap))
 		{
-			body.height = resized.height;
-			body.y = resized.y;
+			body = resized;
 		}
 	}
 
