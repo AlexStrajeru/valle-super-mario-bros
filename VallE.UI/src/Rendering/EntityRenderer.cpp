@@ -78,8 +78,8 @@ namespace
 	                    sf::Color stemColor, sf::Color capColor)
 	{
 		const sf::Vector2f stemSize(size.x * stemWidthShare, size.y * 0.5f);
-		target.draw(MakeBox({position.x + (size.x - stemSize.x) / 2.f, position.y + size.y - stemSize.y}, stemSize,
-		                    stemColor));
+		target.draw(
+		    MakeBox({position.x + (size.x - stemSize.x) / 2.f, position.y + size.y - stemSize.y}, stemSize, stemColor));
 		target.draw(MakeBox(position, {size.x, size.y * 0.55f}, capColor));
 	}
 
