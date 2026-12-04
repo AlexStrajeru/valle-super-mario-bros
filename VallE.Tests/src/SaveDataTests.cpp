@@ -310,6 +310,20 @@ TEST_F(SaveDataTest, DeletingAProfileKeepsTheActiveOneWhenPossible)
 	profiles->RecordScore(100);
 }
 
+TEST_F(SaveDataTest, GetActiveProfileFollowsTheSelection)
+{
+	const std::unique_ptr<IProfileManager> profiles = IProfileManager::Produce(folder / "profiles.txt");
+	EXPECT_EQ(profiles->GetActiveProfile(), nullptr);
+
+	profiles->CreateProfile("First");
+	profiles->CreateProfile("Second");
+	ASSERT_NE(profiles->GetActiveProfile(), nullptr);
+	EXPECT_EQ(profiles->GetActiveProfile()->GetName(), "Second");
+
+	profiles->SelectProfile(0);
+	EXPECT_EQ(profiles->GetActiveProfile(), &profiles->GetProfile(0));
+}
+
 TEST_F(SaveDataTest, ProfilesWithDamagedNamesAreSkippedWhenLoading)
 {
 	WriteFile(folder / "profiles.txt", "version=1\nprofileCount=3\nactiveProfile=2\n"

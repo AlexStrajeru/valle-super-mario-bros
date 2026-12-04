@@ -34,5 +34,7 @@ namespace valle
 		// Contact with another enemy that is not defeated. By default a walking enemy turns away from it.
 		virtual void OnEnemyContact(Enemy& other, IGameContext& context);
 		void TurnAwayFrom(const Entity& other);
+		// Enemies walk towards the player's start: at the walking speed, facing left.
+		void StartWalkingLeft();
 	};
 } // namespace valle

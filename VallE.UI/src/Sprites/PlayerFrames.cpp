@@ -273,17 +273,22 @@ namespace PlayerFrames
 			".....KHHHKKHHHHK",
 			".....KKKKKKKKKKK",
 		};
-		const Rows BigJumpBody = {
-			"...KKCCCCCCKK...",
-			".KKCCCCCCCCCCKK.",
-			"KSSCCOCCCCOCCSSK",
-			".KKCCOCCCCOCCKK.",
+		// The belly under raised arms, shared by the jump and the fall.
+		const Rows BigArmsUpBelly = {
 			"...KCOOOOOOCK...",
 			"...KOOWOOWOOK...",
 			"...KOOOOOOOOK...",
 			"...KOOOOOOOOK...",
 			"...KOOOOOOOOK...",
 			"...KOOOOOOOOK...",
+		};
+		const Rows BigJumpShoulders = {
+			"...KKCCCCCCKK...",
+			".KKCCCCCCCCCCKK.",
+			"KSSCCOCCCCOCCSSK",
+			".KKCCOCCCCOCCKK.",
+		};
+		const Rows BigJumpLegs = {
 			"..KOOOOKKOOOOK..",
 			"..KOOOK..KOOOK..",
 			".KOOOK....KOOOK.",
@@ -295,17 +300,13 @@ namespace PlayerFrames
 			"KHHHK......KHHHK",
 			"KKKKK......KKKKK",
 		};
-		const Rows BigFallBody = {
+		const Rows BigFallShoulders = {
 			"...KKCCCCCCKK...",
 			"KK.KCCCCCCCCK.KK",
 			"KSKCCOCCCCOCCKSK",
 			".KKCCOCCCCOCCKK.",
-			"...KCOOOOOOCK...",
-			"...KOOWOOWOOK...",
-			"...KOOOOOOOOK...",
-			"...KOOOOOOOOK...",
-			"...KOOOOOOOOK...",
-			"...KOOOOOOOOK...",
+		};
+		const Rows BigFallLegs = {
 			"...KOOOKKOOOK...",
 			"...KOOOKKOOOK...",
 			"...KOOOKKOOOK...",
@@ -364,8 +365,8 @@ namespace PlayerFrames
 			Stack({BigHead, BigTorso, BigRunReachLegs}),
 			Stack({BigHead, BigTorso, BigRunPassingLegs}),
 			Stack({BigHead, BigTorso, BigRunPushLegs}),
-			Stack({BigHead, BigJumpBody}),
-			Stack({BigHead, BigFallBody}),
+			Stack({BigHead, BigJumpShoulders, BigArmsUpBelly, BigJumpLegs}),
+			Stack({BigHead, BigFallShoulders, BigArmsUpBelly, BigFallLegs}),
 			Stack({BigHead, BigTorso, BigSkidLegs}),
 			Stack({Blank(10), BigHead, BigCrouchBody}),
 			// A player who dies while big looks the same as a small one, standing on the same feet.

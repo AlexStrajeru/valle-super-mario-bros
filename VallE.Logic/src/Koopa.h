@@ -27,8 +27,6 @@ namespace valle
 		void Kick(const Entity& player, IGameContext& context);
 		// Back on its feet when there is room above the shell; returns false otherwise.
 		bool TryWakeUp(const TileMap& tileMap);
-		// Changes the hitbox height with the bottom edge fixed.
-		void SetHeight(float height);
 
 		float m_shellTimer = 0.f;
 		// The player overlaps the Koopa for a few steps after a stomp or a kick; those steps are ignored, so one

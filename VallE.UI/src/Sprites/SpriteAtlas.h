@@ -18,6 +18,8 @@ public:
 	const sf::Texture& GetTexture() const;
 	// A player frame (index into PlayerFrames' frame sets) of a character (index into CharacterSkins::All).
 	sf::IntRect GetPlayerRect(std::size_t skinIndex, valle::EPlayerForm form, std::size_t frameIndex) const;
+	// That frame as a sprite whose origin is at the feet (bottom centre), at art scale (one pixel per unit).
+	sf::Sprite MakePlayerSprite(std::size_t skinIndex, valle::EPlayerForm form, std::size_t frameIndex) const;
 
 private:
 	sf::Texture m_texture;
