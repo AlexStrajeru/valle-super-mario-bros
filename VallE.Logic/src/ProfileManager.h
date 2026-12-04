@@ -28,6 +28,7 @@ namespace valle
 		std::size_t GetProfileCount() const override;
 		const IProfile& GetProfile(std::size_t index) const override;
 		std::optional<std::size_t> GetActiveProfileIndex() const override;
+		const IProfile* GetActiveProfile() const override;
 		std::size_t CreateProfile(const std::string& name) override;
 		void DeleteProfile(std::size_t index) override;
 		void SelectProfile(std::size_t index) override;
@@ -38,7 +39,8 @@ namespace valle
 
 	private:
 		bool IsNameTaken(const std::string& name) const;
-		Profile* GetActiveProfile();
+		// The active profile, changeable; nullptr when there is none.
+		Profile* FindActiveProfile();
 
 		std::filesystem::path m_filePath;
 		std::vector<Profile> m_profiles;

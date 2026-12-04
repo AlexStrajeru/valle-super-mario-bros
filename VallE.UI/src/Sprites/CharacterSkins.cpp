@@ -1,7 +1,6 @@
 #include "Sprites/CharacterSkins.h"
 
 #include <algorithm>
-#include <optional>
 
 namespace CharacterSkins
 {
@@ -29,12 +28,12 @@ namespace CharacterSkins
 
 	std::size_t GetActiveCharacter(const valle::IProfileManager& profiles)
 	{
-		const std::optional<std::size_t> active = profiles.GetActiveProfileIndex();
-		if (!active)
+		const valle::IProfile* profile = profiles.GetActiveProfile();
+		if (profile == nullptr)
 		{
 			return 0;
 		}
-		const auto stored = static_cast<std::size_t>(std::max(0, profiles.GetProfile(*active).GetCharacterIndex()));
+		const auto stored = static_cast<std::size_t>(std::max(0, profile->GetCharacterIndex()));
 		return std::min(stored, All.size() - 1);
 	}
 } // namespace CharacterSkins

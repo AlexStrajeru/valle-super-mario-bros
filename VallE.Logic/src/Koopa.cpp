@@ -12,8 +12,7 @@ namespace valle
 	Koopa::Koopa(int id, TileCell cell)
 	    : Enemy(id, EEntityType::Koopa, MakeBodyInCell(cell, PhysicsConfig::EnemySize, PhysicsConfig::KoopaHeight))
 	{
-		GetBody().velocityX = -PhysicsConfig::EnemyWalkSpeed;
-		SetFacing(EDirection::Left);
+		StartWalkingLeft();
 	}
 
 	void Koopa::Update(float duration, IGameContext& context)
@@ -33,8 +32,7 @@ namespace valle
 		m_shellTimer -= duration;
 		if (m_shellTimer <= 0.f && TryWakeUp(context.GetTileMap()))
 		{
-			GetBody().velocityX = -PhysicsConfig::EnemyWalkSpeed;
-			SetFacing(EDirection::Left);
+			StartWalkingLeft();
 		}
 	}
 
@@ -93,7 +91,7 @@ namespace valle
 	void Koopa::EnterShell()
 	{
 		SetState(EEntityState::InShell);
-		SetHeight(PhysicsConfig::EnemySize);
+		GetBody() = GetBody().WithHeight(PhysicsConfig::EnemySize);
 		GetBody().velocityX = 0.f;
 		m_shellTimer = PhysicsConfig::ShellWakeUpDuration;
 		m_playerContactCooldown = PhysicsConfig::KickGraceDuration;
@@ -112,23 +110,13 @@ namespace valle
 
 	bool Koopa::TryWakeUp(const TileMap& tileMap)
 	{
-		PhysicsBody standing = GetBody();
-		standing.height = PhysicsConfig::KoopaHeight;
-		standing.y = GetBody().GetBottom() - standing.height;
+		const PhysicsBody standing = GetBody().WithHeight(PhysicsConfig::KoopaHeight);
 		if (!CollisionSystem::IsAreaFree(standing, tileMap))
 		{
 			return false;
 		}
-		SetHeight(PhysicsConfig::KoopaHeight);
+		GetBody() = standing;
 		SetState(EEntityState::Normal);
 		return true;
-	}
-
-	void Koopa::SetHeight(float height)
-	{
-		PhysicsBody& body = GetBody();
-		const float bottom = body.GetBottom();
-		body.height = height;
-		body.y = bottom - height;
 	}
 } // namespace valle

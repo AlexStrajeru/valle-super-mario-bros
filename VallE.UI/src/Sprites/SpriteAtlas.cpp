@@ -71,3 +71,11 @@ sf::IntRect SpriteAtlas::GetPlayerRect(std::size_t skinIndex, valle::EPlayerForm
 	const int top = static_cast<int>(skinIndex * SkinBandHeight + GetStripTop(form));
 	return sf::IntRect({static_cast<int>(frameIndex) * width, top}, {width, height});
 }
+
+sf::Sprite SpriteAtlas::MakePlayerSprite(std::size_t skinIndex, valle::EPlayerForm form, std::size_t frameIndex) const
+{
+	const sf::IntRect frameRect = GetPlayerRect(skinIndex, form, frameIndex);
+	sf::Sprite sprite(m_texture, frameRect);
+	sprite.setOrigin({static_cast<float>(frameRect.size.x) / 2.f, static_cast<float>(frameRect.size.y)});
+	return sprite;
+}

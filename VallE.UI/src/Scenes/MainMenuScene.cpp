@@ -36,8 +36,8 @@ namespace
 
 	std::string DescribeActiveProfile(const valle::IProfileManager& profiles)
 	{
-		const std::optional<std::size_t> active = profiles.GetActiveProfileIndex();
-		return active ? profiles.GetProfile(*active).GetName() : "No profile";
+		const valle::IProfile* profile = profiles.GetActiveProfile();
+		return profile ? profile->GetName() : "No profile";
 	}
 } // namespace
 
@@ -71,7 +71,7 @@ void MainMenuScene::Update(float deltaSeconds)
 	menuList.Update(deltaSeconds);
 	// The profiles page sits on top of this scene, so the name is read again after it closes.
 	profileLabel.SetText(DescribeActiveProfile(context.profiles));
-	characterSelector.SetEnabled(context.profiles.GetActiveProfileIndex().has_value());
+	characterSelector.SetEnabled(context.profiles.GetActiveProfile() != nullptr);
 	characterSelector.SetCharacter(CharacterSkins::GetActiveCharacter(context.profiles));
 	characterSelector.Update(deltaSeconds);
 }

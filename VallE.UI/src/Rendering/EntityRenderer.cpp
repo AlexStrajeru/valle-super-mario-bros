@@ -73,12 +73,19 @@ namespace
 		target.draw(MakeBox({headX, position.y}, headSize, KoopaHeadColor));
 	}
 
+	// The shape shared by the power-ups: a stem in the bottom half, under a cap that covers the top half.
+	void DrawStemAndCap(sf::RenderTarget& target, sf::Vector2f position, sf::Vector2f size, float stemWidthShare,
+	                    sf::Color stemColor, sf::Color capColor)
+	{
+		const sf::Vector2f stemSize(size.x * stemWidthShare, size.y * 0.5f);
+		target.draw(MakeBox({position.x + (size.x - stemSize.x) / 2.f, position.y + size.y - stemSize.y}, stemSize,
+		                    stemColor));
+		target.draw(MakeBox(position, {size.x, size.y * 0.55f}, capColor));
+	}
+
 	void DrawFireFlower(sf::RenderTarget& target, sf::Vector2f position, sf::Vector2f size)
 	{
-		const sf::Vector2f stemSize(size.x * 0.2f, size.y * 0.5f);
-		target.draw(MakeBox({position.x + (size.x - stemSize.x) / 2.f, position.y + size.y - stemSize.y}, stemSize,
-		                    FlowerStemColor));
-		target.draw(MakeBox(position, {size.x, size.y * 0.55f}, FlowerPetalColor));
+		DrawStemAndCap(target, position, size, 0.2f, FlowerStemColor, FlowerPetalColor);
 		const sf::Vector2f centerSize(size.x * 0.4f, size.y * 0.25f);
 		target.draw(MakeBox({position.x + (size.x - centerSize.x) / 2.f, position.y + size.y * 0.15f}, centerSize,
 		                    FlowerCenterColor));
@@ -94,10 +101,7 @@ namespace
 
 	void DrawMushroom(sf::RenderTarget& target, sf::Vector2f position, sf::Vector2f size)
 	{
-		const sf::Vector2f stemSize(size.x * 0.5f, size.y * 0.5f);
-		target.draw(MakeBox({position.x + (size.x - stemSize.x) / 2.f, position.y + size.y - stemSize.y}, stemSize,
-		                    MushroomStemColor));
-		target.draw(MakeBox(position, {size.x, size.y * 0.55f}, MushroomCapColor));
+		DrawStemAndCap(target, position, size, 0.5f, MushroomStemColor, MushroomCapColor);
 	}
 
 	void DrawTileArt(sf::RenderTarget& target, const TileAtlas& tileAtlas, ETileArt art, sf::Vector2f position)
@@ -157,10 +161,8 @@ void EntityRenderer::Draw(sf::RenderTarget& target, const valle::IEntity& entity
 void EntityRenderer::DrawPlayer(sf::RenderTarget& target, const valle::IPlayer& player, const PlayerPose& pose) const
 {
 	const valle::IEntity& entity = player.AsEntity();
-	const sf::IntRect frameRect = m_spriteAtlas.GetPlayerRect(m_characterIndex, pose.form, pose.frame);
-	sf::Sprite sprite(m_spriteAtlas.GetTexture(), frameRect);
+	sf::Sprite sprite = m_spriteAtlas.MakePlayerSprite(m_characterIndex, pose.form, pose.frame);
 	// Feet on the bottom-centre of the hitbox, which is narrower and a little shorter than the frame.
-	sprite.setOrigin({static_cast<float>(frameRect.size.x) / 2.f, static_cast<float>(frameRect.size.y)});
 	sprite.setPosition({entity.GetX() + entity.GetWidth() / 2.f, entity.GetY() + entity.GetHeight()});
 	// One tile is PixelsPerTile art pixels; a negative X scale mirrors the right-facing frame.
 	const float scale = 1.f / static_cast<float>(PlayerFrames::PixelsPerTile);

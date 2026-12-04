@@ -223,10 +223,7 @@ void CharacterSelector::DrawArrow(sf::RenderTarget& target, EArrow arrow) const
 
 void CharacterSelector::DrawCharacter(sf::RenderTarget& target) const
 {
-	const sf::IntRect frameRect =
-	    m_spriteAtlas.GetPlayerRect(m_character, valle::EPlayerForm::Big, m_animator.GetFrame());
-	sf::Sprite sprite(m_spriteAtlas.GetTexture(), frameRect);
-	sprite.setOrigin({static_cast<float>(frameRect.size.x) / 2.f, static_cast<float>(frameRect.size.y)});
+	sf::Sprite sprite = m_spriteAtlas.MakePlayerSprite(m_character, valle::EPlayerForm::Big, m_animator.GetFrame());
 	// Standing on the ground row.
 	sprite.setPosition({m_bottomCenter.x, m_bottomCenter.y - static_cast<float>(TileSize)});
 	sprite.setScale({CharacterScale, CharacterScale});

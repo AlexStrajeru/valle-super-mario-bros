@@ -34,15 +34,22 @@ namespace
 		return {"..M" + std::string(36, '.') + "|", "######", "######"};
 	}
 
-	valle::TileMap MakeTiles(const std::vector<std::string>& bottomRows, int width = FieldWidth)
+	using testlevels::MakeTiles;
+
+	// Walks right until the player has just left the ground at the end of the Ledge.
+	void WalkOffTheLedge(valle::Player& player, FakeGameContext& context)
 	{
-		return testlevels::MakeLevel(bottomRows, width).GetTileMap();
+		player.SetActionHeld(EInputAction::MoveRight, true);
+		for (int step = 0; step < 240 && (step < 12 || player.IsGrounded()); ++step)
+		{
+			player.Update(Step, context);
+		}
 	}
 
 	class PlayerTest : public testing::Test
 	{
 	protected:
-		PlayerTest() : context(MakeTiles(OpenField())), player(1, {2, 12}, valle::EPlayerForm::Small) {}
+		PlayerTest() : context(MakeTiles(OpenField(), FieldWidth)), player(1, {2, 12}, valle::EPlayerForm::Small) {}
 
 		void StepFor(float seconds)
 		{
@@ -287,13 +294,9 @@ TEST_F(PlayerTest, FallSpeedIsCappedAtTheTerminalSpeed)
 
 TEST_F(PlayerTest, CoyoteTimeAllowsAJumpJustAfterLeavingALedge)
 {
-	FakeGameContext ledgeContext(MakeTiles(Ledge(), 40));
+	FakeGameContext ledgeContext(MakeTiles(Ledge()));
 	valle::Player ledgePlayer(1, {2, 12}, valle::EPlayerForm::Small);
-	ledgePlayer.SetActionHeld(EInputAction::MoveRight, true);
-	for (int step = 0; step < 240 && (step < 12 || ledgePlayer.IsGrounded()); ++step)
-	{
-		ledgePlayer.Update(Step, ledgeContext);
-	}
+	WalkOffTheLedge(ledgePlayer, ledgeContext);
 	ASSERT_FALSE(ledgePlayer.IsGrounded());
 
 	for (int step = 0; step < 6; ++step)
@@ -309,13 +312,9 @@ TEST_F(PlayerTest, CoyoteTimeAllowsAJumpJustAfterLeavingALedge)
 
 TEST_F(PlayerTest, NoJumpLongAfterLeavingALedge)
 {
-	FakeGameContext ledgeContext(MakeTiles(Ledge(), 40));
+	FakeGameContext ledgeContext(MakeTiles(Ledge()));
 	valle::Player ledgePlayer(1, {2, 12}, valle::EPlayerForm::Small);
-	ledgePlayer.SetActionHeld(EInputAction::MoveRight, true);
-	for (int step = 0; step < 240 && (step < 12 || ledgePlayer.IsGrounded()); ++step)
-	{
-		ledgePlayer.Update(Step, ledgeContext);
-	}
+	WalkOffTheLedge(ledgePlayer, ledgeContext);
 
 	for (int step = 0; step < 18; ++step)
 	{
@@ -368,7 +367,7 @@ TEST_F(PlayerTest, AJumpPressedTooEarlyBeforeLandingIsIgnored)
 
 TEST_F(PlayerTest, HittingACeilingFromBelowReportsTheCell)
 {
-	FakeGameContext roomContext(MakeTiles({"..H", "", "", "..M...|", "######", "######"}, 40));
+	FakeGameContext roomContext(MakeTiles({"..H", "", "", "..M...|", "######", "######"}));
 	valle::Player roomPlayer(1, {2, 12}, valle::EPlayerForm::Small);
 	for (int step = 0; step < 12; ++step)
 	{

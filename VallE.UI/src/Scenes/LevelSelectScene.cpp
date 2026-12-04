@@ -50,6 +50,6 @@ void LevelSelectScene::OnRowActivated(std::size_t index)
 
 std::size_t LevelSelectScene::GetUnlockedLevelCount() const
 {
-	const std::optional<std::size_t> active = context.profiles.GetActiveProfileIndex();
-	return active ? static_cast<std::size_t>(context.profiles.GetProfile(*active).GetUnlockedLevelCount()) : 1u;
+	const valle::IProfile* profile = context.profiles.GetActiveProfile();
+	return profile ? static_cast<std::size_t>(profile->GetUnlockedLevelCount()) : 1u;
 }
