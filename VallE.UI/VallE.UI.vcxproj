@@ -66,6 +66,8 @@
     <ClCompile Include="src\Audio\AudioObserver.cpp" />
     <ClCompile Include="src\Audio\AudioPlayer.cpp" />
     <ClCompile Include="src\Audio\SoundSynthesizer.cpp" />
+    <ClCompile Include="src\Commands\MenuCommandInvoker.cpp" />
+    <ClCompile Include="src\Commands\MenuCommands.cpp" />
     <ClCompile Include="src\Display\DisplayManager.cpp" />
     <ClCompile Include="src\Display\ViewportLayout.cpp" />
     <ClCompile Include="src\Input\InputMapper.cpp" />
@@ -110,6 +112,10 @@
     <ClInclude Include="src\Audio\AudioObserver.h" />
     <ClInclude Include="src\Audio\AudioPlayer.h" />
     <ClInclude Include="src\Audio\SoundSynthesizer.h" />
+    <ClInclude Include="src\Commands\IMenuCommand.h" />
+    <ClInclude Include="src\Commands\IMenuReceiver.h" />
+    <ClInclude Include="src\Commands\MenuCommandInvoker.h" />
+    <ClInclude Include="src\Commands\MenuCommands.h" />
     <ClInclude Include="src\Display\DisplayManager.h" />
     <ClInclude Include="src\Display\ViewportLayout.h" />
     <ClInclude Include="src\Input\InputMapper.h" />

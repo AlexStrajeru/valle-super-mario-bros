@@ -23,17 +23,6 @@ namespace
 	// Horizontal middle of the character selector, as a share of the screen width.
 	constexpr float CharacterSelectorCenter = 0.76f;
 
-	// Order must match the labels passed to the menu list.
-	enum class MainMenuOption
-	{
-		StartGame,
-		SelectLevel,
-		Profiles,
-		Options,
-		About,
-		Quit
-	};
-
 	std::string DescribeActiveProfile(const valle::IProfileManager& profiles)
 	{
 		const valle::IProfile* profile = profiles.GetActiveProfile();
@@ -48,7 +37,7 @@ MainMenuScene::MainMenuScene(SceneContext& sceneContext)
       logo("VALL-E", LogoBounds), hint(sceneContext.font, "Arrow keys or mouse to navigate, Enter to select", 18,
                                        EAnchor::BottomLeft, {MenuContentLeft - UiCanvas::SafeMargin, 0.f}),
       profileLabel(sceneContext.font, "", 24, EAnchor::TopRight, ProfileLabelOffset),
-      characterSelector(sceneContext.font)
+      characterSelector(sceneContext.font), menuCommands(*this)
 {
 	hint.SetColor(HintColor);
 	context.audio.PlayMusic();
@@ -58,7 +47,7 @@ void MainMenuScene::HandleEvent(const sf::Event& event)
 {
 	if (const auto activatedIndex = menuList.HandleEvent(event, context.display.GetWindow()))
 	{
-		ActivateOption(*activatedIndex);
+		menuCommands.Invoke(*activatedIndex);
 	}
 	if (const auto chosenCharacter = characterSelector.HandleEvent(event, context.display.GetWindow()))
 	{
@@ -105,31 +94,36 @@ void MainMenuScene::ChooseCharacter(std::size_t characterIndex)
 	}
 }
 
-void MainMenuScene::ActivateOption(std::size_t index)
+void MainMenuScene::StartGame()
 {
-	switch (static_cast<MainMenuOption>(index))
+	// Level select explains an empty catalog; here there is nothing to start.
+	if (context.levels.GetLevelCount() > 0)
 	{
-	case MainMenuOption::StartGame:
-		// Level select explains an empty catalog; here there is nothing to start.
-		if (context.levels.GetLevelCount() > 0)
-		{
-			context.scenes.ReplaceTop(std::make_unique<GameScene>(context, 0));
-		}
-		break;
-	case MainMenuOption::SelectLevel:
-		context.scenes.Push(std::make_unique<LevelSelectScene>(context));
-		break;
-	case MainMenuOption::Profiles:
-		context.scenes.Push(std::make_unique<ProfilesScene>(context));
-		break;
-	case MainMenuOption::Options:
-		context.scenes.Push(std::make_unique<SettingsScene>(context));
-		break;
-	case MainMenuOption::About:
-		context.scenes.Push(std::make_unique<AboutScene>(context));
-		break;
-	case MainMenuOption::Quit:
-		context.scenes.Clear();
-		break;
+		context.scenes.ReplaceTop(std::make_unique<GameScene>(context, 0));
 	}
+}
+
+void MainMenuScene::OpenLevelSelect()
+{
+	context.scenes.Push(std::make_unique<LevelSelectScene>(context));
+}
+
+void MainMenuScene::OpenProfiles()
+{
+	context.scenes.Push(std::make_unique<ProfilesScene>(context));
+}
+
+void MainMenuScene::OpenSettings()
+{
+	context.scenes.Push(std::make_unique<SettingsScene>(context));
+}
+
+void MainMenuScene::OpenAbout()
+{
+	context.scenes.Push(std::make_unique<AboutScene>(context));
+}
+
+void MainMenuScene::QuitGame()
+{
+	context.scenes.Clear();
 }

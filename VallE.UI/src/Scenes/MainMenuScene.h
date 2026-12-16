@@ -2,6 +2,8 @@
 
 #include <SFML/Graphics.hpp>
 
+#include "Commands/IMenuReceiver.h"
+#include "Commands/MenuCommandInvoker.h"
 #include "Scenes/IScene.h"
 #include "Scenes/SceneContext.h"
 #include "Tiles/TileLogo.h"
@@ -11,7 +13,8 @@
 
 // The first screen (UC-02, UC-08): start the game, or open level select, profiles, settings or about.
 // The character selector on the right chooses the active profile's character (Left/Right or the arrows).
-class MainMenuScene : public IScene
+// The menu choices are Command objects executed through MenuCommandInvoker; the scene is their receiver.
+class MainMenuScene : public IScene, private IMenuReceiver
 {
 public:
 	explicit MainMenuScene(SceneContext& sceneContext);
@@ -21,7 +24,14 @@ public:
 	void Draw(sf::RenderTarget& target) override;
 
 private:
-	void ActivateOption(std::size_t index);
+	// IMenuReceiver
+	void StartGame() override;
+	void OpenLevelSelect() override;
+	void OpenProfiles() override;
+	void OpenSettings() override;
+	void OpenAbout() override;
+	void QuitGame() override;
+
 	void ChooseCharacter(std::size_t characterIndex);
 
 	SceneContext& context;
@@ -30,4 +40,5 @@ private:
 	Label hint;
 	Label profileLabel;
 	CharacterSelector characterSelector;
+	MenuCommandInvoker menuCommands;
 };

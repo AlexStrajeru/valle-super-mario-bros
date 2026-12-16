@@ -63,6 +63,7 @@
     <ClCompile Include="src\GameTests.cpp" />
     <ClCompile Include="src\LevelParserTests.cpp" />
     <ClCompile Include="src\main.cpp" />
+    <ClCompile Include="src\MenuCommandTests.cpp" />
     <ClCompile Include="src\ObserverTests.cpp" />
     <ClCompile Include="src\PixelArtTests.cpp" />
     <ClCompile Include="src\PlayerTests.cpp" />
@@ -78,6 +79,8 @@
     <ClCompile Include="..\VallE.UI\src\Sprites\PlayerAnimation.cpp" />
     <ClCompile Include="..\VallE.UI\src\Sprites\PlayerFrames.cpp" />
     <ClCompile Include="..\VallE.UI\src\Sprites\UiIcons.cpp" />
+    <ClCompile Include="..\VallE.UI\src\Commands\MenuCommandInvoker.cpp" />
+    <ClCompile Include="..\VallE.UI\src\Commands\MenuCommands.cpp" />
   </ItemGroup>
 
   <ItemGroup>
